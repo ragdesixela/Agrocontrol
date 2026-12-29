@@ -319,7 +319,12 @@
   </div></div>
   <div class="modal-bg" id="m-cosecha"><div class="modal"><div class="modal-head"><h3>Cosecha</h3><button class="btn-soft" onclick="closeModal('m-cosecha')">✕</button></div><div class="grid-2"><div class="field"><label>Lote</label><select id="c-lote"></select></div><div class="field"><label>Kg</label><input type="number" step="0.1" id="c-kg"/></div></div><div class="grid-2"><div class="field"><label>Merma kg</label><input type="number" step="0.1" id="c-mer" value="0"/></div><div class="field"><label>Fecha</label><input type="date" id="c-fec"/></div></div><button class="btn btn-g" style="width:100%" onclick="saveCosecha()">Guardar</button></div></div>
   <div class="modal-bg" id="m-obrero"><div class="modal"><div class="modal-head"><h3>Obrero</h3><button class="btn-soft" onclick="closeModal('m-obrero')">✕</button></div><div class="field"><label>Nombre</label><input id="o-nom"/></div><button class="btn btn-g" style="width:100%" onclick="saveObrero()">Guardar</button></div></div>
-  <div class="modal-bg" id="m-jornal"><div class="modal"><div class="modal-head"><h3>Jornal</h3><button class="btn-soft" onclick="closeModal('m-jornal')">✕</button></div><div class="grid-2"><div class="field"><label>Obrero</label><select id="j-obr"></select></div><div class="field"><label>Monto $</label><input type="number" step="0.01" id="j-usd"/></div></div><div class="grid-2"><div class="field"><label>Lote</label><select id="j-lote"></select></div><div class="field"><label>Fecha</label><input type="date" id="j-fec"/></div></div><button class="btn btn-n" style="width:100%" onclick="saveJornal()">Guardar</button></div></div>
+  <div class="modal-bg" id="m-jornal"><div class="modal">
+    <div class="modal-head"><h3>Jornal</h3><button class="btn-soft" onclick="closeModal('m-jornal')">✕</button></div>
+    <div class="grid-2"><div class="field"><label>Obrero</label><select id="j-obr"></select></div><div class="field"><label>Monto $</label><input type="number" step="0.01" id="j-usd"/></div></div>
+    <div class="grid-2"><div class="field"><label>Lote</label><select id="j-lote"></select></div><div class="field"><label>Fecha</label><input type="date" id="j-fec"/></div></div>
+    <button class="btn btn-n" style="width:100%" onclick="saveJornal()">Guardar</button>
+  </div></div>
   <div class="modal-bg" id="m-adelanto"><div class="modal"><div class="modal-head"><h3>Adelanto</h3><button class="btn-soft" onclick="closeModal('m-adelanto')">✕</button></div><div class="grid-2"><div class="field"><label>Obrero</label><select id="ad-obr"></select></div><div class="field"><label>Monto $</label><input type="number" step="0.01" id="ad-usd"/></div></div><button class="btn btn-a" style="width:100%" onclick="saveAdelanto()">Guardar</button></div></div>
   <div class="modal-bg" id="m-socio"><div class="modal"><div class="modal-head"><h3>Socio</h3><button class="btn-soft" onclick="closeModal('m-socio')">✕</button></div><div class="grid-2"><div class="field"><label>Nombre</label><input id="s-nom"/></div><div class="field"><label>%</label><input type="number" step="0.1" id="s-pct"/></div></div><button class="btn btn-g" style="width:100%" onclick="saveSocio()">Guardar</button></div></div>
   <div class="modal-bg" id="m-aporte"><div class="modal"><div class="modal-head"><h3>Aporte Socio</h3><button class="btn-soft" onclick="closeModal('m-aporte')">✕</button></div><div class="grid-2"><div class="field"><label>Socio</label><select id="ap-soc"></select></div><div class="field"><label>Monto $</label><input type="number" step="0.01" id="ap-usd"/></div></div><div class="grid-2"><div class="field"><label>Lote</label><select id="ap-lote"></select></div><div class="field"><label>Detalle</label><input id="ap-det" placeholder="Capital / Insumos"/></div></div><button class="btn btn-n" style="width:100%" onclick="saveAporte()">Guardar</button></div></div>
@@ -347,7 +352,7 @@
       const showErr = msg => { const b = document.getElementById('err-banner'); if (b) { b.style.display = 'block'; b.textContent = 'Error: ' + msg; } };
       window.addEventListener('error', e => showErr(e.message || 'error de script'));
 
-      const KEY = 'agrocontrol_v13';
+      const KEY = 'agrocontrol_v14';
       const $ = id => document.getElementById(id);
       const RULES = [
         { k:['actara','tiametoxam','imidacloprid','acetamiprid'], cat:'Insecticida', act:'Neonicotinoide', grp:'IRAC 4A' },
@@ -361,13 +366,15 @@
       const empty = () => ({ finca:'Mi Finca', tasa:45, factSeq:1, lotes:[], almacen:[], tratos:[], cosechas:[], caja:[], obreros:[], jornadas:[], adelantos:[], socios:[], aportes:[] });
       const normalize = raw => {
         const base = empty(), src = (raw && typeof raw === 'object') ? raw : {};
-        const out = { finca: src.finca || base.finca, tasa: Number(src.tasa) > 0 ? Number(src.tasa) : base.tasa, factSeq: Number(src.factSeq) > 0 ? Number(src.factSeq) : 1 };
+        const tasaRaw = Number(String(src.tasa ?? '').replace(',', '.'));
+        const tasa = (Number.isFinite(tasaRaw) && tasaRaw > 1 && tasaRaw < 500) ? tasaRaw : base.tasa;
+        const out = { finca: src.finca || base.finca, tasa, factSeq: Number(src.factSeq) > 0 ? Number(src.factSeq) : 1 };
         for (const k of Object.keys(base)) if (!['finca','tasa','factSeq'].includes(k)) out[k] = Array.isArray(src[k]) ? src[k] : [];
         return out;
       };
 
       let db = empty();
-      try { db = normalize(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('agrocontrol_v12') || localStorage.getItem('agrocontrol_v11') || localStorage.getItem('agrocontrol_v10') || localStorage.getItem('agrocontrol_v9') || localStorage.getItem('agrocontrol_v8') || '{}')); } catch (_) {}
+      try { db = normalize(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('agrocontrol_v13') || localStorage.getItem('agrocontrol_v12') || localStorage.getItem('agrocontrol_v11') || '{}')); } catch (_) {}
 
       let almFilter = 'Todas', agruparAlm = false, cajaFilter = 'ALL';
       const hoy = () => new Date().toISOString().slice(0,10);
@@ -576,7 +583,7 @@
       };
       window.closeModal = id => $(id)?.classList.remove('open');
       window.editarFinca = () => { const n = prompt('Nombre:', db.finca); if (n && n.trim()) { db.finca = n.trim(); persist(); } };
-      window.cambiarTasa = v => { const n = num(v); if (n > 0) { db.tasa = n; persist(); } };
+      window.cambiarTasa = v => { const n = num(v); if (n > 1 && n < 500) { db.tasa = n; persist(); } };
       window.cargarEjemplo = () => { if (!arr('lotes').length) { db.lotes = [{ id:'L1', nombre:'Tomate Lote 1', area:'10,000', fecha:hoy() }]; db.socios = [{ id:'S1', nombre:'Socio 1', pct:50 }]; persist(); } };
       window.autoDetect = () => { const q = ($('i-nom')?.value || '').toLowerCase(); const r = RULES.find(x => x.k.some(k => q.includes(k))); if (r) { $('i-cat').value = r.cat; if (r.act) $('i-act').value = r.act; $('i-grp').value = r.grp; } };
       window.calcVenta = () => {
@@ -643,8 +650,8 @@
         const obrId = $('j-obr')?.value || '';
         const rawVal = String($('j-usd')?.value ?? '').trim().replace(',', '.');
         const u = Number(rawVal);
-        if (!obrId) { alert('Primero crea o selecciona un obrero.'); return; }
-        if (!Number.isFinite(u) || u <= 0) { alert('Escribe un monto de jornal mayor a 0.'); return; }
+        if (!obrId) { alert('No hay obrero seleccionado.'); return; }
+        if (!Number.isFinite(u) || u <= 0) { alert('Monto inválido: ' + rawVal); return; }
         arr('jornales').push({
           id: 'J' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
           obrId,
@@ -655,13 +662,14 @@
         $('j-usd').value = '';
         closeModal('m-jornal');
         persist();
+        alert('Guardados: ' + arr('jornales').length);
       };
       window.saveAdelanto = () => {
         const obrId = $('ad-obr')?.value || '';
         const rawVal = String($('ad-usd')?.value ?? '').trim().replace(',', '.');
         const u = Number(rawVal);
-        if (!obrId) { alert('Primero crea o selecciona un obrero.'); return; }
-        if (!Number.isFinite(u) || u <= 0) { alert('Escribe un monto de adelanto mayor a 0.'); return; }
+        if (!obrId) { alert('No hay obrero seleccionado.'); return; }
+        if (!Number.isFinite(u) || u <= 0) { alert('Monto inválido: ' + rawVal); return; }
         const fl = $('filtro-lote')?.value;
         arr('adelantos').push({
           id: 'AD' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
@@ -687,7 +695,12 @@
       window.toggleAgrupar = () => { agruparAlm = !agruparAlm; render(); };
       window.syncBCV = async msg => {
         if (!navigator.onLine) { if (msg) alert('Sin conexión: se conserva la tasa guardada.'); return; }
-        try { const r = await fetch('https://ve.dolarapi.com/v1/dolares/oficial'); const d = await r.json(); const t = num(d?.promedio || d?.venta); if (t > 1) { db.tasa = Number(t.toFixed(2)); persist(); if (msg) alert('BCV: Bs. ' + db.tasa); } } catch (_) {}
+        try {
+          const r = await fetch('https://ve.dolarapi.com/v1/dolares/oficial');
+          const d = await r.json();
+          const t = num(d?.promedio || d?.venta);
+          if (t > 1 && t < 500) { db.tasa = Number(t.toFixed(2)); persist(); if (msg) alert('BCV: Bs. ' + db.tasa); }
+        } catch (_) {}
       };
       window.compartirWhatsApp = () => {
         const f = $('filtro-lote')?.value || 'ALL';
