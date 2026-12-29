@@ -15,139 +15,87 @@
       --text: #1b241d;
       --muted: #5d6d63;
       --danger: #d9383a;
+      --warn-bg: #fff6e5;
+      --warn-border: #f0b44b;
       --border: #dce6df;
       --shadow: 0 4px 14px rgba(17, 45, 24, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 86px;
-    }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 90px; }
 
-    /* Cabecera verde tipo captura */
     .hero-header {
       background: linear-gradient(145deg, #259b43, #177330);
-      color: #fff;
-      padding: 16px;
-      border-bottom-left-radius: 20px;
-      border-bottom-right-radius: 20px;
-      box-shadow: var(--shadow);
-      position: sticky;
-      top: 0;
-      z-index: 40;
+      color: #fff; padding: 16px;
+      border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
+      box-shadow: var(--shadow); position: sticky; top: 0; z-index: 40;
     }
-
-    .hero-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
       width: 42px; height: 42px; border-radius: 12px;
-      background: rgba(255,255,255,0.18);
-      display: grid; place-items: center; font-size: 1.4rem;
+      background: rgba(255,255,255,0.18); display: grid; place-items: center; font-size: 1.4rem;
     }
     .brand-title-row { display: flex; align-items: center; gap: 8px; }
     .brand-title { font-size: 1.25rem; font-weight: 800; }
     .pill-offline {
-      background: rgba(255,255,255,0.22);
-      padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      background: rgba(255,255,255,0.22); padding: 2px 8px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700;
     }
-    .finca-edit {
-      font-size: 0.85rem; opacity: 0.95; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 4px; margin-top: 2px;
-    }
-
+    .finca-edit { font-size: 0.85rem; opacity: 0.95; cursor: pointer; margin-top: 2px; }
     .btn-backup {
-      background: rgba(255,255,255,0.2);
-      color: #fff; border: 1px solid rgba(255,255,255,0.35);
-      padding: 8px 12px; border-radius: 12px; font-weight: 700; font-size: 0.85rem;
-      cursor: pointer;
+      background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35);
+      padding: 8px 11px; border-radius: 12px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
     }
-
     .hero-controls {
-      margin-top: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-
     .rate-box {
-      background: rgba(0,0,0,0.18);
-      border-radius: 12px;
-      padding: 6px 10px;
-      display: flex; align-items: center; gap: 6px;
-      font-size: 0.85rem; font-weight: 700;
+      background: rgba(0,0,0,0.18); border-radius: 12px; padding: 6px 10px;
+      display: flex; align-items: center; gap: 6px; font-size: 0.83rem; font-weight: 700;
     }
     .rate-box input {
-      width: 78px; border: none; border-radius: 8px;
-      padding: 4px 6px; font-weight: 800; color: var(--text); background: #fff;
+      width: 76px; border: none; border-radius: 8px; padding: 4px 6px;
+      font-weight: 800; color: var(--text); background: #fff;
     }
-
-    .lote-filter {
-      display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 700;
+    .btn-bcv {
+      background: #fff; color: var(--green-dark); border: none; border-radius: 8px;
+      padding: 4px 8px; font-size: 0.75rem; font-weight: 800; cursor: pointer;
     }
+    .rate-meta { font-size: 0.74rem; opacity: 0.9; margin-top: 6px; }
+    .lote-filter { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 700; }
     .lote-filter select {
-      background: rgba(255,255,255,0.2); color: #fff;
-      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35);
       border-radius: 12px; padding: 6px 10px; font-weight: 700;
     }
     .lote-filter select option { color: var(--text); background: #fff; }
 
-    main { padding: 14px; max-width: 760px; margin: 0 auto; }
+    main { padding: 14px; max-width: 820px; margin: 0 auto; }
     .tab-view { display: none; }
     .tab-view.active { display: block; }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
     }
-
-    .guide-header {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
-    }
-    .guide-tag {
-      color: var(--green); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.5px;
-    }
-    .btn-soft {
-      background: var(--surface-soft); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 6px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
-    }
-
+    .guide-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .guide-tag { color: var(--green); font-size: 0.78rem; font-weight: 800; }
     .guide-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 10px; }
-
     .step-row {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      background: #f9fbf9; border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
-      font-size: 0.9rem;
+      background: #f9fbf9; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 8px; font-size: 0.9rem;
     }
     .step-action {
-      background: var(--green-light); color: var(--green-dark);
-      border: none; border-radius: 10px; padding: 6px 10px;
-      font-weight: 800; font-size: 0.8rem; white-space: nowrap; cursor: pointer;
+      background: var(--green-light); color: var(--green-dark); border: none; border-radius: 10px;
+      padding: 6px 10px; font-weight: 800; font-size: 0.8rem; white-space: nowrap; cursor: pointer;
     }
 
-    .kpi-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;
-    }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
     .kpi {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; box-shadow: var(--shadow);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; box-shadow: var(--shadow);
     }
     .kpi-label { font-size: 0.76rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
     .kpi-usd { font-size: 1.55rem; font-weight: 900; margin-top: 4px; }
@@ -160,46 +108,62 @@
     .field { margin-bottom: 10px; }
     label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
     input, select {
-      width: 100%; padding: 10px; border-radius: 10px;
-      border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 0.92rem;
+      width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); font-size: 0.9rem;
     }
 
     .btn-primary {
-      width: 100%; background: var(--green); color: #fff; border: none;
-      border-radius: 12px; padding: 11px 14px; font-weight: 800; font-size: 0.92rem; cursor: pointer;
+      width: 100%; background: var(--green); color: #fff; border: none; border-radius: 12px;
+      padding: 11px 14px; font-weight: 800; font-size: 0.92rem; cursor: pointer;
     }
-    .btn-primary:active { background: var(--green-dark); }
-
-    .list-item {
-      border: 1px solid var(--border); border-radius: 12px;
-      padding: 11px 12px; margin-bottom: 8px; background: #fcfdfb;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    .btn-soft {
+      background: var(--surface-soft); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
     }
-    .item-title { font-weight: 800; font-size: 0.93rem; }
-    .item-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
     .btn-del {
       background: #fdecec; color: var(--danger); border: 1px solid #f5c2c4;
       border-radius: 8px; padding: 6px 9px; font-weight: 700; font-size: 0.78rem; cursor: pointer;
     }
 
-    /* Barra inferior con los 9 módulos */
+    .alert-box {
+      background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 12px;
+      padding: 10px 12px; font-size: 0.84rem; margin-bottom: 10px;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      background: var(--green-light); color: var(--green-dark); border: 1px solid #c6e6cf;
+      border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; font-weight: 800; cursor: pointer;
+    }
+    .group-block {
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      margin-bottom: 10px; background: #fafcfb;
+    }
+    .group-title { font-size: 0.88rem; font-weight: 800; color: var(--green-dark); margin-bottom: 6px; }
+    .list-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      margin-bottom: 8px; background: #fff; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px;
+    }
+    .item-title { font-weight: 800; font-size: 0.92rem; }
+    .item-sub { font-size: 0.79rem; color: var(--muted); margin-top: 2px; }
+    .empty { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 14px; }
+    .report-line {
+      display: flex; justify-content: space-between; padding: 8px 0;
+      border-bottom: 1px dashed var(--border); font-size: 0.92rem;
+    }
+
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: var(--surface); border-top: 1px solid var(--border);
-      display: flex; overflow-x: auto; gap: 2px; padding: 6px 6px 10px;
-      z-index: 50; box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
+      border-top: 1px solid var(--border); display: flex; overflow-x: auto; gap: 2px;
+      padding: 6px 6px 10px; z-index: 50; box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
     }
     .nav-btn {
-      min-width: 68px; flex: 1 0 auto;
-      background: none; border: none; border-radius: 10px;
+      min-width: 68px; flex: 1 0 auto; background: none; border: none; border-radius: 10px;
       padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px;
       color: var(--muted); font-size: 0.72rem; font-weight: 700; cursor: pointer;
     }
     .nav-btn.active { background: var(--green-light); color: var(--green-dark); }
     .nav-btn span:first-child { font-size: 1.2rem; }
-
-    .empty { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 14px; }
-    .report-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 0.92rem; }
   </style>
 </head>
 <body>
@@ -211,7 +175,7 @@
         <div>
           <div class="brand-title-row">
             <span class="brand-title">AgroControl</span>
-            <span class="pill-offline">Offline</span>
+            <span class="pill-offline" id="net-pill">Offline</span>
           </div>
           <div class="finca-edit" onclick="editarFinca()">
             <span id="nombre-finca">Mi Finca</span> ✏️
@@ -224,8 +188,9 @@
 
     <div class="hero-controls">
       <div class="rate-box">
-        <span>USD/Bs</span>
+        <span>USD/Bs BCV</span>
         <input type="number" id="tasa-usd" step="0.01" value="45.00" onchange="cambiarTasa(this.value)" />
+        <button class="btn-bcv" onclick="sincronizarBCV(true)">↻ BCV</button>
       </div>
       <div class="lote-filter">
         <span>Lote:</span>
@@ -234,6 +199,7 @@
         </select>
       </div>
     </div>
+    <div class="rate-meta" id="bcv-status">Sin datos de ejemplo • Auto-sync BCV al conectar</div>
   </header>
 
   <main>
@@ -242,7 +208,7 @@
       <div class="card">
         <div class="guide-header">
           <span class="guide-tag">GUÍA RÁPIDA</span>
-          <button class="btn-soft" onclick="cargarEjemplo()">Cargar ejemplo</button>
+          <span class="item-sub">Inicio limpio (0 registros)</span>
         </div>
         <div class="guide-title">Empieza en 3 pasos</div>
         <div class="step-row">
@@ -250,7 +216,7 @@
           <button class="step-action" onclick="irTab('lotes')">+ Lote</button>
         </div>
         <div class="step-row">
-          <span><strong>2.</strong> Carga insumos (semilla, hidrosoluble)</span>
+          <span><strong>2.</strong> Carga insumos (IRAC/FRAC/HRAC o abonos)</span>
           <button class="step-action" onclick="irTab('almacen')">+ Insumo</button>
         </div>
         <div class="step-row">
@@ -287,7 +253,7 @@
         <h2>Nuevo lote</h2>
         <div class="grid-2">
           <div class="field"><label>Nombre</label><input id="lote-nombre" placeholder="Tomate Lote 1" /></div>
-          <div class="field"><label>Variedad / Cultivo</label><input id="lote-cultivo" placeholder="Shanty / Magnate" /></div>
+          <div class="field"><label>Variedad / Cultivo</label><input id="lote-cultivo" placeholder="Magnate / Vanessa / Shanty" /></div>
         </div>
         <div class="grid-2">
           <div class="field"><label>Plantas / Área</label><input id="lote-area" placeholder="10,000 plantas" /></div>
@@ -301,33 +267,58 @@
     <!-- ALMACÉN -->
     <section id="tab-almacen" class="tab-view">
       <div class="card">
-        <h2>Nuevo insumo en almacén</h2>
+        <h2>Registrar compra / insumo en almacén</h2>
         <div class="grid-2">
-          <div class="field"><label>Insumo</label><input id="ins-nombre" placeholder="Hidrosoluble 20-20-20" /></div>
-          <div class="field"><label>Grupo / Ingrediente activo</label><input id="ins-grupo" placeholder="NPK / Fungicida" /></div>
+          <div class="field"><label>Nombre comercial o insumo</label><input id="ins-nombre" placeholder="Ej. Actara, Ridomil, 20-20-20" oninput="autodetectarActivo()" /></div>
+          <div class="field">
+            <label>Categoría</label>
+            <select id="ins-cat" onchange="aplicarSugerenciaCategoria()">
+              <option value="IRAC">Insecticida / Acaricida (IRAC)</option>
+              <option value="FRAC">Fungicida (FRAC)</option>
+              <option value="HRAC">Herbicida (HRAC)</option>
+              <option value="EDAFICO">Abono edáfico (suelo)</option>
+              <option value="HIDROSOLUBLE">Fertilizante hidrosoluble</option>
+              <option value="BIO">Bioestimulante / Quelato / Ácido</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Principio activo detectado / manual</label><input id="ins-activo" placeholder="Ej. Clorantraniliprol, Mancozeb" /></div>
+          <div class="field"><label>Código MoA (IRAC / FRAC / HRAC / Tipo)</label><input id="ins-moa" placeholder="Ej. IRAC 28, FRAC M03, HRAC 9" /></div>
         </div>
         <div class="grid-2">
           <div class="field"><label>Cantidad</label><input type="number" step="0.01" id="ins-cant" placeholder="25" /></div>
           <div class="field"><label>Unidad</label><input id="ins-unidad" placeholder="kg / L / sacos" /></div>
         </div>
-        <button class="btn-primary" onclick="agregarInsumo()">Guardar insumo</button>
+        <div class="field">
+          <label>Opciones rápidas de nutrición / manejo (toca para rellenar)</label>
+          <div class="chip-row" id="chips-nutricion"></div>
+        </div>
+        <div id="ins-preview" class="item-sub" style="margin-bottom:10px;"></div>
+        <button class="btn-primary" onclick="agregarInsumo()">Guardar insumo y registrar en caja</button>
       </div>
-      <div class="card"><h2>Inventario</h2><div id="lista-almacen"></div></div>
+
+      <div class="card"><h2>Agrupación IRAC completo</h2><div id="grupo-irac"></div></div>
+      <div class="card"><h2>Agrupación FRAC completo</h2><div id="grupo-frac"></div></div>
+      <div class="card"><h2>Agrupación HRAC completo</h2><div id="grupo-hrac"></div></div>
+      <div class="card"><h2>Edáficos, hidrosolubles y nutrición</h2><div id="grupo-nutricion"></div></div>
     </section>
 
     <!-- TRATOS -->
     <section id="tab-tratos" class="tab-view">
       <div class="card">
         <h2>Nuevo trato / aplicación</h2>
+        <div id="alerta-rotacion" class="alert-box" style="display:none;"></div>
         <div class="grid-2">
           <div class="field"><label>Lote</label><select id="trato-lote"></select></div>
-          <div class="field"><label>Tratamiento</label><input id="trato-nombre" placeholder="Fertirriego / Control" /></div>
+          <div class="field"><label>Insumo del almacén</label><select id="trato-insumo" onchange="verificarRotacionLote()"></select></div>
         </div>
         <div class="grid-2">
-          <div class="field"><label>Dosis / Nota</label><input id="trato-nota" placeholder="pH 6.2, 2 kg/ha" /></div>
+          <div class="field"><label>Cantidad a descontar</label><input type="number" step="0.01" id="trato-dosis" placeholder="0" /></div>
           <div class="field"><label>Fecha</label><input type="date" id="trato-fecha" /></div>
         </div>
-        <button class="btn-primary" onclick="agregarTrato()">Guardar trato</button>
+        <div class="field"><label>Nota / pH / Etapas</label><input id="trato-nota" placeholder="Ej. Buffer pH 6.2, fertirriego" /></div>
+        <button class="btn-primary" onclick="agregarTrato()">Aplicar y descontar stock</button>
       </div>
       <div class="card"><h2>Historial de tratos</h2><div id="lista-tratos"></div></div>
     </section>
@@ -408,10 +399,12 @@
         <h2>Balance del filtro actual</h2>
         <div class="report-line"><span>Ingresos USD</span><strong id="rep-ing">$0.00</strong></div>
         <div class="report-line"><span>Gastos caja + jornales USD</span><strong id="rep-gas">$0.00</strong></div>
+        <div class="report-line"><span>Cosecha neta (sin merma)</span><strong id="rep-cos">0</strong></div>
         <div class="report-line"><span>Utilidad neta USD</span><strong id="rep-neto">$0.00</strong></div>
-        <div class="report-line"><span>Utilidad neta Bs.</span><strong id="rep-neto-bs">Bs. 0,00</strong></div>
-        <div style="margin-top:12px; display:flex; gap:8px;">
+        <div class="report-line"><span>Utilidad neta Bs. (BCV)</span><strong id="rep-neto-bs">Bs. 0,00</strong></div>
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn-soft" onclick="document.getElementById('import-file').click()">📥 Importar JSON</button>
+          <button class="btn-soft" onclick="sincronizarBCV(true)">↻ Actualizar BCV</button>
           <button class="btn-del" onclick="limpiarTodo()">🗑 Vaciar datos</button>
         </div>
       </div>
@@ -431,17 +424,54 @@
   </nav>
 
   <script>
-    const KEY = 'agrocontrol_offline_v1';
+    const KEY = 'agrocontrol_offline_v3';
+
+    // Diccionario de referencia MoA (IRAC / FRAC / HRAC) y opciones nutricionales
+    const MOA_CATALOG = [
+      // IRAC
+      { keys: ['tiametoxam','imidacloprid','acetamiprid','clotianidin','actara','confidor'], activo: 'Neonicotinoide', cat: 'IRAC', code: 'IRAC 4A', label: 'IRAC 4A - Nicotínicos', warnPolinizador: true },
+      { keys: ['clorantraniliprol','ciantraniliprol','coragen','prevathon'], activo: 'Diamida antranílica', cat: 'IRAC', code: 'IRAC 28', label: 'IRAC 28 - Diamidas' },
+      { keys: ['spinosad','spinetoram','delegate'], activo: 'Espinosina', cat: 'IRAC', code: 'IRAC 5', label: 'IRAC 5 - Espinosinas' },
+      { keys: ['abamectina','emamectina','vertimek'], activo: 'Avermectina', cat: 'IRAC', code: 'IRAC 6', label: 'IRAC 6 - Avermectinas' },
+      { keys: ['lambda-cihalotrina','cipermetrina','deltametrina','bifentrina'], activo: 'Piretroide', cat: 'IRAC', code: 'IRAC 3A', label: 'IRAC 3A - Piretroides' },
+      { keys: ['clorpirifos','malation','dimetoato'], activo: 'Organofosforado', cat: 'IRAC', code: 'IRAC 1B', label: 'IRAC 1B - Organofosforados' },
+      { keys: ['metomilo','carbofurano'], activo: 'Carbamato', cat: 'IRAC', code: 'IRAC 1A', label: 'IRAC 1A - Carbamatos' },
+      { keys: ['indoxacarb','metaflumizona'], activo: 'Oxadiazina', cat: 'IRAC', code: 'IRAC 22A', label: 'IRAC 22A - Bloqueadores de sodio' },
+      { keys: ['espiromesifen','espirotetramat','movento'], activo: 'Tetrónico/Tetramato', cat: 'IRAC', code: 'IRAC 23', label: 'IRAC 23 - Inhibidores síntesis lípidos' },
+      { keys: ['flonicamid'], activo: 'Flonicamid', cat: 'IRAC', code: 'IRAC 29', label: 'IRAC 29 - Moduladores cordotonales' },
+      // FRAC
+      { keys: ['mancozeb','captan','clorotalonil','cobre','oxicloruro'], activo: 'Multisitio de contacto', cat: 'FRAC', code: 'FRAC M03/M01', label: 'FRAC M - Multisito contacto' },
+      { keys: ['azoxistrobina','piraclostrobina','trifloxistrobina','ortiva'], activo: 'Estrobilurina (QoI)', cat: 'FRAC', code: 'FRAC 11', label: 'FRAC 11 - QoI Estrobilurinas' },
+      { keys: ['difenoconazol','tebuconazol','propiconazol'], activo: 'Triazol (DMI)', cat: 'FRAC', code: 'FRAC 3', label: 'FRAC 3 - DMI Triazoles' },
+      { keys: ['boscalid','fluxapiroxad','fluopyram'], activo: 'SDHI', cat: 'FRAC', code: 'FRAC 7', label: 'FRAC 7 - SDHI' },
+      { keys: ['metalaxil','mefenoxam','ridomil'], activo: 'Fenilamida (PA)', cat: 'FRAC', code: 'FRAC 4', label: 'FRAC 4 - PA Fenilamidas' },
+      { keys: ['dimetomorf','mandipropamida'], activo: 'CAA', cat: 'FRAC', code: 'FRAC 40', label: 'FRAC 40 - CAA' },
+      { keys: ['ciprodinil','pirimetanil'], activo: 'AP', cat: 'FRAC', code: 'FRAC 9', label: 'FRAC 9 - AP' },
+      // HRAC
+      { keys: ['glifosato','roundup'], activo: 'Glifosato (EPSPS)', cat: 'HRAC', code: 'HRAC 9', label: 'HRAC 9 - Inhibidores EPSPS' },
+      { keys: ['paraquat'], activo: 'Bipiridilo (PS I)', cat: 'HRAC', code: 'HRAC 22', label: 'HRAC 22 - Disruptores PS I' },
+      { keys: ['2,4-d','dicamba'], activo: 'Auxina sintética', cat: 'HRAC', code: 'HRAC 4', label: 'HRAC 4 - Auxinas sintéticas' },
+      { keys: ['metribuzin','atrazina','diuron'], activo: 'Inhibidor PS II', cat: 'HRAC', code: 'HRAC 5', label: 'HRAC 5 - Inhibidores PS II' },
+      { keys: ['metsulfuron','imazetapir'], activo: 'Inhibidor ALS', cat: 'HRAC', code: 'HRAC 2', label: 'HRAC 2 - Inhibidores ALS' },
+      { keys: ['oxifluorfen','fomesafen'], activo: 'Inhibidor PPO', cat: 'HRAC', code: 'HRAC 14', label: 'HRAC 14 - Inhibidores PPO' }
+    ];
+
+    const NUTRICION_OPCIONES = [
+      { nombre: 'NPK 15-15-15 Granular', cat: 'EDAFICO', activo: 'N-P2O5-K2O edáfico', code: 'EDAFICO-NPK', unidad: 'sacos' },
+      { nombre: 'Urea 46-0-0', cat: 'EDAFICO', activo: 'Nitrógeno ureico', code: 'EDAFICO-N', unidad: 'sacos' },
+      { nombre: 'Sulfato de Potasio (SOP)', cat: 'EDAFICO', activo: 'K2O + S edáfico', code: 'EDAFICO-K', unidad: 'kg' },
+      { nombre: 'Ácido Fosfórico (Buffer pH)', cat: 'EDAFICO', activo: 'H3PO4 acidificante', code: 'EDAFICO-PH', unidad: 'L' },
+      { nombre: 'Hidrosoluble 20-20-20', cat: 'HIDROSOLUBLE', activo: 'NPK soluble balanceado', code: 'SOL-20-20-20', unidad: 'kg' },
+      { nombre: 'Hidrosoluble 15-5-30', cat: 'HIDROSOLUBLE', activo: 'Engorde potásico soluble', code: 'SOL-15-5-30', unidad: 'kg' },
+      { nombre: 'Nitrato de Calcio', cat: 'HIDROSOLUBLE', activo: 'Ca + NO3 soluble', code: 'SOL-CA', unidad: 'kg' },
+      { nombre: 'Sulfato de Magnesio', cat: 'HIDROSOLUBLE', activo: 'Mg + S soluble', code: 'SOL-MG', unidad: 'kg' },
+      { nombre: 'Ácidos Húmicos / Fúlvicos', cat: 'BIO', activo: 'Extracto húmico', code: 'BIO-HUM', unidad: 'L' },
+      { nombre: 'Aminoácidos + Boro/Zinc', cat: 'BIO', activo: 'Quelatos y L-aminoácidos', code: 'BIO-QUEL', unidad: 'L' }
+    ];
+
     const defaultState = () => ({
-      finca: 'Mi Finca',
-      tasa: 45,
-      lotes: [],
-      almacen: [],
-      tratos: [],
-      cosechas: [],
-      caja: [],
-      jornales: [],
-      socios: []
+      finca: 'Mi Finca', tasa: 45, bcvActualizado: null, bcvFuente: 'manual',
+      lotes: [], almacen: [], tratos: [], cosechas: [], caja: [], jornales: [], socios: []
     });
 
     let db = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultState();
@@ -452,12 +482,43 @@
     }
 
     function fmtBs(usd) {
-      const val = (usd || 0) * (db.tasa || 1);
-      return 'Bs. ' + val.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return 'Bs. ' + ((usd || 0) * (db.tasa || 1)).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtUsd(usd) { return '$' + (usd || 0).toFixed(2); }
+
+    function actualizarEstadoRed() {
+      document.getElementById('net-pill').textContent = navigator.onLine ? 'Online' : 'Offline';
     }
 
-    function fmtUsd(usd) {
-      return '$' + (usd || 0).toFixed(2);
+    async function sincronizarBCV(mostrarAviso = false) {
+      actualizarEstadoRed();
+      if (!navigator.onLine) {
+        if (mostrarAviso) alert('Sin conexión: se mantiene la última tasa BCV guardada.');
+        return;
+      }
+      const fuentes = [
+        { url: 'https://ve.dolarapi.com/v1/dolares/oficial', parse: d => Number(d?.promedio || d?.venta || d?.compra) },
+        { url: 'https://pydolarve.org/api/v1/dollar?page=bcv', parse: d => Number(d?.monitors?.usd?.price || d?.price) }
+      ];
+      for (const f of fuentes) {
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 6000);
+          const res = await fetch(f.url, { signal: ctrl.signal, cache: 'no-store' });
+          clearTimeout(t);
+          if (!res.ok) continue;
+          const tasa = f.parse(await res.json());
+          if (tasa && tasa > 1) {
+            db.tasa = Number(tasa.toFixed(2));
+            db.bcvActualizado = new Date().toLocaleString('es-VE');
+            db.bcvFuente = 'BCV';
+            save();
+            if (mostrarAviso) alert(`Tasa BCV actualizada: Bs. ${db.tasa.toFixed(2)}`);
+            return;
+          }
+        } catch (_) {}
+      }
+      if (mostrarAviso) alert('No se pudo consultar la tasa BCV en este momento.');
     }
 
     function irTab(tab) {
@@ -473,7 +534,7 @@
 
     function cambiarTasa(val) {
       const n = parseFloat(val);
-      if (!isNaN(n) && n > 0) { db.tasa = n; save(); }
+      if (!isNaN(n) && n > 0) { db.tasa = Number(n.toFixed(2)); db.bcvFuente = 'manual'; save(); }
     }
 
     function loteNombre(id) {
@@ -482,12 +543,59 @@
       return l ? l.nombre : 'General';
     }
 
+    function renderChipsNutricion() {
+      const wrap = document.getElementById('chips-nutricion');
+      wrap.innerHTML = NUTRICION_OPCIONES.map((o, idx) =>
+        `<button type="button" class="chip" onclick="usarOpcionNutricion(${idx})">${o.nombre}</button>`
+      ).join('');
+    }
+
+    function usarOpcionNutricion(idx) {
+      const o = NUTRICION_OPCIONES[idx];
+      document.getElementById('ins-nombre').value = o.nombre;
+      document.getElementById('ins-cat').value = o.cat;
+      document.getElementById('ins-activo').value = o.activo;
+      document.getElementById('ins-moa').value = o.code;
+      document.getElementById('ins-unidad').value = o.unidad;
+      actualizarPreviewInsumo();
+    }
+
+    function aplicarSugerenciaCategoria() {
+      const cat = document.getElementById('ins-cat').value;
+      const moaInput = document.getElementById('ins-moa');
+      if (cat === 'EDAFICO' && !moaInput.value) moaInput.value = 'EDAFICO-NPK';
+      if (cat === 'HIDROSOLUBLE' && !moaInput.value) moaInput.value = 'SOL-NPK';
+      if (cat === 'BIO' && !moaInput.value) moaInput.value = 'BIO-ORG';
+      actualizarPreviewInsumo();
+    }
+
+    function autodetectarActivo() {
+      const txt = document.getElementById('ins-nombre').value.toLowerCase();
+      const match = MOA_CATALOG.find(item => item.keys.some(k => txt.includes(k)));
+      if (match) {
+        document.getElementById('ins-cat').value = match.cat;
+        document.getElementById('ins-activo').value = match.activo;
+        document.getElementById('ins-moa').value = match.code;
+      }
+      actualizarPreviewInsumo();
+    }
+
+    function actualizarPreviewInsumo() {
+      const cat = document.getElementById('ins-cat').value;
+      const activo = document.getElementById('ins-activo').value.trim();
+      const code = document.getElementById('ins-moa').value.trim();
+      const txt = document.getElementById('ins-nombre').value.toLowerCase();
+      const warn = MOA_CATALOG.some(m => m.warnPolinizador && m.keys.some(k => txt.includes(k)));
+      document.getElementById('ins-preview').innerHTML =
+        `Clasificación: <strong>${code || cat}</strong> • Principio activo: <strong>${activo || 'Por definir'}</strong>` +
+        (warn ? ' • ⚠️ Evitar en floración activa (protección de polinizadores).' : '');
+    }
+
     function agregarLote() {
       const nombre = document.getElementById('lote-nombre').value.trim();
       if (!nombre) return alert('Indica el nombre del lote');
       db.lotes.push({
-        id: 'L' + Date.now(),
-        nombre,
+        id: 'L' + Date.now(), nombre,
         cultivo: document.getElementById('lote-cultivo').value.trim(),
         area: document.getElementById('lote-area').value.trim(),
         fecha: document.getElementById('lote-fecha').value || new Date().toISOString().slice(0,10)
@@ -500,28 +608,64 @@
       const nombre = document.getElementById('ins-nombre').value.trim();
       const cant = parseFloat(document.getElementById('ins-cant').value) || 0;
       if (!nombre) return alert('Indica el insumo');
+      const cat = document.getElementById('ins-cat').value;
+      const activo = document.getElementById('ins-activo').value.trim() || 'No especificado';
+      const rawCode = document.getElementById('ins-moa').value.trim().toUpperCase() || cat;
+      const grupoLabel = rawCode.includes('IRAC') || rawCode.includes('FRAC') || rawCode.includes('HRAC')
+        ? rawCode
+        : (cat === 'IRAC' || cat === 'FRAC' || cat === 'HRAC' ? `${cat} ${rawCode}` : rawCode);
+
       db.almacen.push({
         id: 'I' + Date.now(),
-        nombre,
-        grupo: document.getElementById('ins-grupo').value.trim() || 'General',
+        nombre, cat, activo,
+        grupo: grupoLabel,
         cant,
         unidad: document.getElementById('ins-unidad').value.trim() || 'und'
       });
-      ['ins-nombre','ins-grupo','ins-cant','ins-unidad'].forEach(id => document.getElementById(id).value = '');
+      ['ins-nombre','ins-activo','ins-moa','ins-cant','ins-unidad'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('ins-preview').innerHTML = '';
       save();
     }
 
+    function verificarRotacionLote() {
+      const loteId = document.getElementById('trato-lote').value;
+      const insId = document.getElementById('trato-insumo').value;
+      const box = document.getElementById('alerta-rotacion');
+      const ins = db.almacen.find(x => x.id === insId);
+      if (!ins || !['IRAC','FRAC','HRAC'].includes(ins.cat)) {
+        box.style.display = 'none';
+        return;
+      }
+      const prev = [...db.tratos].reverse().find(t => t.loteId === loteId && t.cat === ins.cat);
+      if (prev && prev.grupo === ins.grupo) {
+        box.style.display = 'block';
+        box.innerHTML = `⚠️ <strong>Rotación ${ins.cat}:</strong> la última aplicación en este lote ya usó <strong>${prev.grupo}</strong> (${prev.insumoNombre}). Alterna modo de acción para evitar resistencia.`;
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
     function agregarTrato() {
-      const nombre = document.getElementById('trato-nombre').value.trim();
-      if (!nombre) return alert('Indica el tratamiento');
+      const loteId = document.getElementById('trato-lote').value;
+      const insId = document.getElementById('trato-insumo').value;
+      const dosis = parseFloat(document.getElementById('trato-dosis').value) || 0;
+      const ins = db.almacen.find(x => x.id === insId);
+      if (!ins) return alert('Selecciona un insumo del almacén');
+      if (dosis > 0) ins.cant = Math.max(0, Number((ins.cant - dosis).toFixed(2)));
+
       db.tratos.push({
         id: 'T' + Date.now(),
-        loteId: document.getElementById('trato-lote').value,
-        nombre,
+        loteId,
+        insumoNombre: ins.nombre,
+        cat: ins.cat,
+        grupo: ins.grupo,
+        activo: ins.activo,
+        dosis,
+        unidad: ins.unidad,
         nota: document.getElementById('trato-nota').value.trim(),
         fecha: document.getElementById('trato-fecha').value || new Date().toISOString().slice(0,10)
       });
-      ['trato-nombre','trato-nota'].forEach(id => document.getElementById(id).value = '');
+      ['trato-dosis','trato-nota'].forEach(id => document.getElementById(id).value = '');
       save();
     }
 
@@ -547,8 +691,7 @@
         id: 'M' + Date.now(),
         tipo: document.getElementById('caja-tipo').value,
         loteId: document.getElementById('caja-lote').value,
-        concepto,
-        usd
+        concepto, usd
       });
       ['caja-concepto','caja-usd'].forEach(id => document.getElementById(id).value = '');
       save();
@@ -559,11 +702,9 @@
       const monto = parseFloat(document.getElementById('jor-monto').value) || 0;
       if (!nombre || monto <= 0) return alert('Completa trabajador y monto');
       db.jornales.push({
-        id: 'J' + Date.now(),
-        nombre,
+        id: 'J' + Date.now(), nombre,
         loteId: document.getElementById('jor-lote').value,
-        monto,
-        fecha: document.getElementById('jor-fecha').value || new Date().toISOString().slice(0,10)
+        monto, fecha: document.getElementById('jor-fecha').value || new Date().toISOString().slice(0,10)
       });
       ['jor-nombre','jor-monto'].forEach(id => document.getElementById(id).value = '');
       save();
@@ -578,23 +719,7 @@
       save();
     }
 
-    function borrar(coleccion, id) {
-      db[coleccion] = db[coleccion].filter(x => x.id !== id);
-      save();
-    }
-
-    function cargarEjemplo() {
-      if (!confirm('¿Cargar datos de demostración?')) return;
-      db.lotes = [{ id: 'L1', nombre: 'Tomate Lote 1', cultivo: 'Shanty', area: '10,000 plantas', fecha: '2026-11-05' }];
-      db.almacen = [{ id: 'I1', nombre: 'Hidrosoluble 20-20-20', grupo: 'NPK', cant: 50, unidad: 'kg' }];
-      db.caja = [
-        { id: 'M1', tipo: 'gasto', loteId: 'L1', concepto: 'Semilla y sustrato', usd: 180 },
-        { id: 'M2', tipo: 'ingreso', loteId: 'L1', concepto: 'Venta parcial', usd: 420 }
-      ];
-      db.jornales = [{ id: 'J1', nombre: 'Iván', loteId: 'L1', monto: 25, fecha: '2026-12-20' }];
-      db.socios = [{ id: 'S1', nombre: 'Socio Principal', pct: 100 }];
-      save();
-    }
+    function borrar(col, id) { db[col] = db[col].filter(x => x.id !== id); save(); }
 
     function exportarRespaldo() {
       const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
@@ -609,20 +734,43 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        try {
-          db = { ...defaultState(), ...JSON.parse(reader.result) };
-          save();
-          alert('Respaldo importado.');
-        } catch { alert('Archivo JSON inválido.'); }
+        try { db = { ...defaultState(), ...JSON.parse(reader.result) }; save(); alert('Respaldo importado.'); }
+        catch { alert('JSON inválido.'); }
       };
       reader.readAsText(file);
     }
 
     function limpiarTodo() {
-      if (confirm('¿Borrar todos los registros y dejar la app en cero?')) {
-        db = defaultState();
+      if (confirm('¿Vaciar todos los registros?')) {
+        const { tasa, bcvActualizado, bcvFuente } = db;
+        db = { ...defaultState(), tasa, bcvActualizado, bcvFuente };
         save();
       }
+    }
+
+    function pintarGrupos(elId, items, vacio) {
+      const el = document.getElementById(elId);
+      if (!items.length) { el.innerHTML = `<div class="empty">${vacio}</div>`; return; }
+      const mapa = {};
+      items.forEach(i => {
+        const g = i.grupo || 'Sin grupo';
+        if (!mapa[g]) mapa[g] = [];
+        mapa[g].push(i);
+      });
+      el.innerHTML = Object.entries(mapa).map(([grupo, arr]) => `
+        <div class="group-block">
+          <div class="group-title">${grupo} (${arr.length})</div>
+          ${arr.map(i => `
+            <div class="list-item">
+              <div>
+                <div class="item-title">${i.nombre}</div>
+                <div class="item-sub">Activo: ${i.activo} • Stock: ${i.cant} ${i.unidad}</div>
+              </div>
+              <button class="btn-del" onclick="borrar('almacen','${i.id}')">✕</button>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
     }
 
     function renderSelects() {
@@ -637,11 +785,19 @@
       ['trato-lote','cos-lote','caja-lote','jor-lote'].forEach(id => {
         document.getElementById(id).innerHTML = opts;
       });
+
+      const insSel = document.getElementById('trato-insumo');
+      insSel.innerHTML = '<option value="">-- Seleccionar insumo --</option>' +
+        db.almacen.map(i => `<option value="${i.id}">${i.nombre} [${i.grupo}] (${i.cant} ${i.unidad})</option>`).join('');
     }
 
     function renderTodo() {
+      actualizarEstadoRed();
       document.getElementById('nombre-finca').textContent = db.finca;
       document.getElementById('tasa-usd').value = db.tasa;
+      document.getElementById('bcv-status').textContent = db.bcvActualizado
+        ? `Fuente: ${db.bcvFuente} • Última sync: ${db.bcvActualizado}`
+        : 'Sin datos de ejemplo • Auto-sync BCV al conectar';
       renderSelects();
 
       const f = document.getElementById('filtro-lote').value;
@@ -652,9 +808,9 @@
       const gastosJornales = db.jornales.filter(matchLote).reduce((s, x) => s + x.monto, 0);
       const gastosTotales = gastosCaja + gastosJornales;
       const neto = ingresos - gastosTotales;
+      const cosechaNeta = db.cosechas.filter(matchLote).reduce((s, c) => s + Math.max(0, c.cant - (c.merma || 0)), 0);
 
-      const labelFiltro = f === 'ALL' ? 'TODOS' : loteNombre(f).toUpperCase();
-      document.getElementById('label-ingresos').textContent = `INGRESOS (${labelFiltro})`;
+      document.getElementById('label-ingresos').textContent = `INGRESOS (${f === 'ALL' ? 'TODOS' : loteNombre(f).toUpperCase()})`;
       document.getElementById('kpi-ingresos-usd').textContent = fmtUsd(ingresos);
       document.getElementById('kpi-ingresos-bs').textContent = fmtBs(ingresos);
       document.getElementById('kpi-gastos-usd').textContent = fmtUsd(gastosTotales);
@@ -667,8 +823,14 @@
 
       document.getElementById('rep-ing').textContent = fmtUsd(ingresos);
       document.getElementById('rep-gas').textContent = fmtUsd(gastosTotales);
+      document.getElementById('rep-cos').textContent = cosechaNeta.toFixed(2);
       document.getElementById('rep-neto').textContent = fmtUsd(neto);
       document.getElementById('rep-neto-bs').textContent = fmtBs(neto);
+
+      pintarGrupos('grupo-irac', db.almacen.filter(i => i.cat === 'IRAC'), 'Sin insecticidas/acaricidas IRAC.');
+      pintarGrupos('grupo-frac', db.almacen.filter(i => i.cat === 'FRAC'), 'Sin fungicidas FRAC.');
+      pintarGrupos('grupo-hrac', db.almacen.filter(i => i.cat === 'HRAC'), 'Sin herbicidas HRAC.');
+      pintarGrupos('grupo-nutricion', db.almacen.filter(i => ['EDAFICO','HIDROSOLUBLE','BIO'].includes(i.cat)), 'Sin abonos edáficos, hidrosolubles ni bioestimulantes.');
 
       const paint = (id, arr, tpl, emptyMsg) => {
         const el = document.getElementById(id);
@@ -679,16 +841,12 @@
         <div class="list-item"><div><div class="item-title">${l.nombre}</div><div class="item-sub">${l.cultivo || 'Cultivo'} • ${l.area || 'Sin área'} • ${l.fecha}</div></div>
         <button class="btn-del" onclick="borrar('lotes','${l.id}')">✕</button></div>`, 'Sin lotes registrados.');
 
-      paint('lista-almacen', db.almacen, i => `
-        <div class="list-item"><div><div class="item-title">${i.nombre}</div><div class="item-sub">${i.grupo} • ${i.cant} ${i.unidad}</div></div>
-        <button class="btn-del" onclick="borrar('almacen','${i.id}')">✕</button></div>`, 'Almacén vacío.');
-
       paint('lista-tratos', db.tratos.filter(matchLote), t => `
-        <div class="list-item"><div><div class="item-title">${t.nombre} (${loteNombre(t.loteId)})</div><div class="item-sub">${t.nota || ''} • ${t.fecha}</div></div>
+        <div class="list-item"><div><div class="item-title">${t.insumoNombre} [${t.grupo}] (${loteNombre(t.loteId)})</div><div class="item-sub">Activo: ${t.activo} • -${t.dosis} ${t.unidad} • ${t.nota || ''} • ${t.fecha}</div></div>
         <button class="btn-del" onclick="borrar('tratos','${t.id}')">✕</button></div>`, 'Sin tratos registrados.');
 
       paint('lista-cosecha', db.cosechas.filter(matchLote), c => `
-        <div class="list-item"><div><div class="item-title">${loteNombre(c.loteId)}: ${c.cant}</div><div class="item-sub">Merma: ${c.merma} • ${c.fecha}</div></div>
+        <div class="list-item"><div><div class="item-title">${loteNombre(c.loteId)}: ${c.cant}</div><div class="item-sub">Merma: ${c.merma} • Neto: ${Math.max(0, c.cant - c.merma).toFixed(2)} • ${c.fecha}</div></div>
         <button class="btn-del" onclick="borrar('cosechas','${c.id}')">✕</button></div>`, 'Sin cosechas registradas.');
 
       paint('lista-caja', db.caja.filter(matchLote), m => `
@@ -702,9 +860,16 @@
       paint('lista-socios', db.socios, s => `
         <div class="list-item"><div><div class="item-title">${s.nombre} (${s.pct}%)</div><div class="item-sub">Estimado neto: ${fmtUsd(neto * (s.pct / 100))}</div></div>
         <button class="btn-del" onclick="borrar('socios','${s.id}')">✕</button></div>`, 'Sin socios registrados.');
+
+      verificarRotacionLote();
     }
 
+    window.addEventListener('online', () => sincronizarBCV(false));
+    window.addEventListener('offline', actualizarEstadoRed);
+
+    renderChipsNutricion();
     renderTodo();
+    sincronizarBCV(false);
   </script>
 </body>
 </html>
