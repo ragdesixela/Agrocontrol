@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AgroControl</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #121212;
+      color: #ffffff;
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .container {
+      max-width: 500px;
+      width: 100%;
+    }
+    h1 {
+      color: #4CAF50;
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+    }
+    p {
+      color: #b0bec5;
+      font-size: 1.1rem;
+      margin-top: 0;
+      margin-bottom: 30px;
+    }
+    .card {
+      background: #1e1e1e;
+      border: 1px solid #333333;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    }
+    .badge {
+      display: inline-block;
+      background-color: #2e7d32;
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+    .btn {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .btn:active {
+      background-color: #388E3C;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="badge">AgroControl v1.0.0</div>
+    <h1>AgroControl</h1>
+    <p>Sistema de Gestión Agrícola</p>
+
+    <div class="card">
+      <p style="margin: 0; font-size: 1rem;">¡Aplicación instalada y lista para trabajar en el campo!</p>
+    </div>
+
+    <button class="btn" onclick="alert('¡AgroControl iniciado correctamente!')">Iniciar</button>
+  </div>
+</body>
+</html>
