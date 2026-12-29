@@ -69,7 +69,14 @@
     .nav button { flex: 1 0 68px; background: none; border: none; border-radius: 10px; padding: 5px 2px; color: var(--muted); font-size: 0.7rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
     .nav button.active { background: var(--green-light); color: var(--green-dark); }
     #err-banner { display:none; margin:12px; padding:12px; border-radius:12px; background:#fdecec; color:#8a1c1e; border:1px solid #f5c2c4; font-size:0.85rem; }
-    @media print { .hero, .nav, .actions, .actions-2, .btn-ghost, .btn-soft, .btn-del, .modal-bg { display: none !important; } body { padding: 0; background: #fff; } }
+    @media print {
+      .hero, .nav, .actions, .actions-2, .btn-ghost, .btn-soft, .btn-del, .modal-bg, main { display: none !important; }
+      #print-caja { display: block !important; padding: 16px; color: #111; background: #fff; }
+      #print-caja table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.85rem; }
+      #print-caja th, #print-caja td { border-bottom: 1px solid #ccc; padding: 7px 6px; text-align: left; }
+      #print-caja .num { text-align: right; white-space: nowrap; }
+      body { padding: 0; background: #fff; }
+    }
   </style>
 </head>
 <body>
@@ -186,6 +193,10 @@
         <button class="chip" data-cf="gasto" onclick="setCajaFilter('gasto',this)">Gastos</button>
         <button class="chip" data-cf="aporte" onclick="setCajaFilter('aporte',this)">Aportes</button>
       </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+        <strong style="font-size:0.82rem;color:var(--muted);">MOVIMIENTOS DE CAJA</strong>
+        <button class="btn-soft" onclick="exportarCajaPDF()">📄 PDF Caja + Balance</button>
+      </div>
       <div id="lista-caja"></div>
     </section>
 
@@ -228,7 +239,7 @@
         <div class="line"><span>Almacén</span><strong id="r-alm">$0.00</strong></div>
         <div class="actions-2" style="margin-top:14px;margin-bottom:0;">
           <button class="btn-soft" style="padding:12px;" onclick="compartirWhatsApp()">📱 Compartir WhatsApp</button>
-          <button class="btn btn-g" onclick="window.print()">🖨️ Imprimir / PDF</button>
+          <button class="btn btn-g" onclick="exportarCajaPDF()">🖨️ PDF Balance Caja</button>
         </div>
       </div>
     </section>
@@ -347,6 +358,9 @@
     </div>
   </div></div>
 
+  <!-- VISTA IMPRIMIBLE / PDF BALANCE DE CAJA -->
+  <section id="print-caja" style="display:none;"></section>
+
   <script>
     (function () {
       const showErr = msg => { const b = document.getElementById('err-banner'); if (b) { b.style.display = 'block'; b.textContent = 'Error: ' + msg; } };
@@ -410,6 +424,59 @@
         try { localStorage.setItem(KEY, JSON.stringify(db)); }
         catch (err) { showErr('No se pudo guardar en memoria local: ' + (err?.message || err)); }
         render();
+      };
+
+      window.exportarCajaPDF = () => {
+        const f = $('filtro-lote')?.value || 'ALL';
+        const m = x => f === 'ALL' || (x?.loteId || 'GENERAL') === f;
+        const cajaF = arr('caja').filter(m);
+        const rows = cajaF.filter(x => cajaFilter === 'ALL' || x.kind === cajaFilter);
+
+        const ventas = sum(cajaF.filter(x => x.kind === 'venta'));
+        const aportes = sum(cajaF.filter(x => x.kind === 'aporte'));
+        const insumos = sum(cajaF.filter(x => x.kind === 'insumo'));
+        const gastos = sum(cajaF.filter(x => x.kind === 'gasto'));
+        const jornales = sum(arr('jornales').filter(m));
+
+        const entradas = ventas + aportes;
+        const salidas = insumos + gastos + jornales;
+        const balance = entradas - salidas;
+
+        const target = $('print-caja');
+        if (!target) return;
+
+        target.innerHTML = `
+          <h2 style="margin-bottom:4px;">${db.finca} — Balance de Caja</h2>
+          <div style="font-size:0.85rem;color:#555;margin-bottom:12px;">
+            Fecha: ${hoy()} • Lote: ${f === 'ALL' ? 'Todos' : loteNom(f)} • Filtro: ${cajaFilter.toUpperCase()} • Tasa: Bs. ${num(db.tasa).toFixed(2)}/$
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+            <div style="border:1px solid #ccc;border-radius:8px;padding:8px;"><strong>Entradas</strong><div>${fmt(entradas)}</div><small>${fmtBs(entradas)}</small></div>
+            <div style="border:1px solid #ccc;border-radius:8px;padding:8px;"><strong>Salidas (incl. jornales)</strong><div>-${fmt(salidas)}</div><small>${fmtBs(-salidas)}</small></div>
+            <div style="border:1px solid #ccc;border-radius:8px;padding:8px;"><strong>Balance Neto</strong><div>${fmt(balance)}</div><small>${fmtBs(balance)}</small></div>
+          </div>
+          <div style="font-size:0.84rem;margin-bottom:8px;">
+            Ventas: <strong>${fmt(ventas)}</strong> • Aportes: <strong>${fmt(aportes)}</strong> • Insumos: <strong>-${fmt(insumos)}</strong> • Gastos/Maq.: <strong>-${fmt(gastos)}</strong> • Jornales: <strong>-${fmt(jornales)}</strong>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Fecha</th><th>Lote</th><th>Detalle</th><th class="num">Monto</th></tr>
+            </thead>
+            <tbody>
+              ${rows.length ? rows.map(x => {
+                const signo = (x.kind === 'venta' || x.kind === 'aporte') ? '+' : '-';
+                return `<tr>
+                  <td>${x.fecha || ''}</td>
+                  <td>${loteNom(x.loteId)}</td>
+                  <td>${x.desc || ''}${x.socio ? ` (Socio: ${x.socio})` : ''}</td>
+                  <td class="num"><strong>${signo}${fmt(x.usd)}</strong></td>
+                </tr>`;
+              }).join('') : '<tr><td colspan="4" style="text-align:center;color:#666;">Sin movimientos en este filtro</td></tr>'}
+            </tbody>
+          </table>
+        `;
+
+        window.print();
       };
 
       window.toggleSocioBox = pfx => {
