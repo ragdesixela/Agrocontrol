@@ -1,0 +1,8 @@
+{
+  "appId": "com.agrocontrol.app",
+  "appName": "AgroControl",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
