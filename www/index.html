@@ -352,7 +352,7 @@
       const showErr = msg => { const b = document.getElementById('err-banner'); if (b) { b.style.display = 'block'; b.textContent = 'Error: ' + msg; } };
       window.addEventListener('error', e => showErr(e.message || 'error de script'));
 
-      const KEY = 'agrocontrol_v14';
+      const KEY = 'agrocontrol_v15';
       const $ = id => document.getElementById(id);
       const RULES = [
         { k:['actara','tiametoxam','imidacloprid','acetamiprid'], cat:'Insecticida', act:'Neonicotinoide', grp:'IRAC 4A' },
@@ -363,18 +363,25 @@
         { k:['roundup','glifosato','faena'], cat:'Herbicida', act:'Glifosato', grp:'HRAC 9' },
         { k:['20-20-20','15-5-30','nitrato','mkp','urea','npk'], cat:'Fertilizante', act:'Nutrición NPK', grp:'NUT-NPK' }
       ];
-      const empty = () => ({ finca:'Mi Finca', tasa:45, factSeq:1, lotes:[], almacen:[], tratos:[], cosechas:[], caja:[], obreros:[], jornadas:[], adelantos:[], socios:[], aportes:[] });
+      const empty = () => ({ finca:'Mi Finca', tasa:45, factSeq:1, lotes:[], almacen:[], tratos:[], cosechas:[], caja:[], obreros:[], jornales:[], adelantos:[], socios:[], aportes:[] });
       const normalize = raw => {
         const base = empty(), src = (raw && typeof raw === 'object') ? raw : {};
         const tasaRaw = Number(String(src.tasa ?? '').replace(',', '.'));
         const tasa = (Number.isFinite(tasaRaw) && tasaRaw > 1 && tasaRaw < 500) ? tasaRaw : base.tasa;
         const out = { finca: src.finca || base.finca, tasa, factSeq: Number(src.factSeq) > 0 ? Number(src.factSeq) : 1 };
-        for (const k of Object.keys(base)) if (!['finca','tasa','factSeq'].includes(k)) out[k] = Array.isArray(src[k]) ? src[k] : [];
+        for (const k of Object.keys(base)) {
+          if (['finca','tasa','factSeq'].includes(k)) continue;
+          if (k === 'jornales') {
+            out.jornales = Array.isArray(src.jornales) ? src.jornales : (Array.isArray(src.jornadas) ? src.jornadas : []);
+          } else {
+            out[k] = Array.isArray(src[k]) ? src[k] : [];
+          }
+        }
         return out;
       };
 
       let db = empty();
-      try { db = normalize(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('agrocontrol_v13') || localStorage.getItem('agrocontrol_v12') || localStorage.getItem('agrocontrol_v11') || '{}')); } catch (_) {}
+      try { db = normalize(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('agrocontrol_v14') || localStorage.getItem('agrocontrol_v13') || localStorage.getItem('agrocontrol_v12') || localStorage.getItem('agrocontrol_v11') || '{}')); } catch (_) {}
 
       let almFilter = 'Todas', agruparAlm = false, cajaFilter = 'ALL';
       const hoy = () => new Date().toISOString().slice(0,10);
@@ -662,7 +669,6 @@
         $('j-usd').value = '';
         closeModal('m-jornal');
         persist();
-        alert('Guardados: ' + arr('jornales').length);
       };
       window.saveAdelanto = () => {
         const obrId = $('ad-obr')?.value || '';
