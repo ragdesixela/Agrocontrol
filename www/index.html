@@ -6,870 +6,518 @@
   <title>AgroControl Offline</title>
   <style>
     :root {
-      --bg: #f3f6f4;
-      --surface: #ffffff;
-      --surface-soft: #eef5f0;
-      --green: #1f8a3b;
-      --green-dark: #15662b;
-      --green-light: #e6f4ea;
-      --text: #1b241d;
-      --muted: #5d6d63;
-      --danger: #d9383a;
-      --warn-bg: #fff6e5;
-      --warn-border: #f0b44b;
-      --border: #dce6df;
+      --bg: #f3f6f4; --surface: #fff; --soft: #eef5f0; --green: #1f8a3b;
+      --green-dark: #15662b; --green-light: #e6f4ea; --navy: #1c2838; --amber: #c97a16;
+      --text: #1b241d; --muted: #5d6d63; --danger: #d9383a; --border: #dce6df;
       --shadow: 0 4px 14px rgba(17, 45, 24, 0.08);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 90px; }
-
-    .hero-header {
-      background: linear-gradient(145deg, #259b43, #177330);
-      color: #fff; padding: 16px;
-      border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
-      box-shadow: var(--shadow); position: sticky; top: 0; z-index: 40;
-    }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 92px; }
+    .hero { background: linear-gradient(145deg, #259b43, #177330); color: #fff; padding: 16px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; box-shadow: var(--shadow); position: sticky; top: 0; z-index: 30; }
     .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-icon {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: rgba(255,255,255,0.18); display: grid; place-items: center; font-size: 1.4rem;
-    }
-    .brand-title-row { display: flex; align-items: center; gap: 8px; }
-    .brand-title { font-size: 1.25rem; font-weight: 800; }
-    .pill-offline {
-      background: rgba(255,255,255,0.22); padding: 2px 8px; border-radius: 999px;
-      font-size: 0.72rem; font-weight: 700;
-    }
-    .finca-edit { font-size: 0.85rem; opacity: 0.95; cursor: pointer; margin-top: 2px; }
-    .btn-backup {
-      background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35);
-      padding: 8px 11px; border-radius: 12px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
-    }
-    .hero-controls {
-      margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-    }
-    .rate-box {
-      background: rgba(0,0,0,0.18); border-radius: 12px; padding: 6px 10px;
-      display: flex; align-items: center; gap: 6px; font-size: 0.83rem; font-weight: 700;
-    }
-    .rate-box input {
-      width: 76px; border: none; border-radius: 8px; padding: 4px 6px;
-      font-weight: 800; color: var(--text); background: #fff;
-    }
-    .btn-bcv {
-      background: #fff; color: var(--green-dark); border: none; border-radius: 8px;
-      padding: 4px 8px; font-size: 0.75rem; font-weight: 800; cursor: pointer;
-    }
-    .rate-meta { font-size: 0.74rem; opacity: 0.9; margin-top: 6px; }
-    .lote-filter { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 700; }
-    .lote-filter select {
-      background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35);
-      border-radius: 12px; padding: 6px 10px; font-weight: 700;
-    }
-    .lote-filter select option { color: var(--text); background: #fff; }
-
-    main { padding: 14px; max-width: 820px; margin: 0 auto; }
-    .tab-view { display: none; }
-    .tab-view.active { display: block; }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
-    }
-    .guide-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .guide-tag { color: var(--green); font-size: 0.78rem; font-weight: 800; }
-    .guide-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 10px; }
-    .step-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      background: #f9fbf9; border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px; margin-bottom: 8px; font-size: 0.9rem;
-    }
-    .step-action {
-      background: var(--green-light); color: var(--green-dark); border: none; border-radius: 10px;
-      padding: 6px 10px; font-weight: 800; font-size: 0.8rem; white-space: nowrap; cursor: pointer;
-    }
-
-    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-    .kpi {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px; box-shadow: var(--shadow);
-    }
-    .kpi-label { font-size: 0.76rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
-    .kpi-usd { font-size: 1.55rem; font-weight: 900; margin-top: 4px; }
-    .kpi-usd.income { color: var(--green); }
-    .kpi-usd.expense { color: var(--danger); }
-    .kpi-bs { font-size: 0.85rem; color: var(--muted); margin-top: 2px; font-weight: 600; }
-
-    h2 { font-size: 1.05rem; font-weight: 800; margin-bottom: 10px; color: var(--green-dark); }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .field { margin-bottom: 10px; }
-    label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-    input, select {
-      width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: #fff; color: var(--text); font-size: 0.9rem;
-    }
-
-    .btn-primary {
-      width: 100%; background: var(--green); color: #fff; border: none; border-radius: 12px;
-      padding: 11px 14px; font-weight: 800; font-size: 0.92rem; cursor: pointer;
-    }
-    .btn-soft {
-      background: var(--surface-soft); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 6px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
-    }
-    .btn-del {
-      background: #fdecec; color: var(--danger); border: 1px solid #f5c2c4;
-      border-radius: 8px; padding: 6px 9px; font-weight: 700; font-size: 0.78rem; cursor: pointer;
-    }
-
-    .alert-box {
-      background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 12px;
-      padding: 10px 12px; font-size: 0.84rem; margin-bottom: 10px;
-    }
-    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .chip {
-      background: var(--green-light); color: var(--green-dark); border: 1px solid #c6e6cf;
-      border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; font-weight: 800; cursor: pointer;
-    }
-    .group-block {
-      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
-      margin-bottom: 10px; background: #fafcfb;
-    }
-    .group-title { font-size: 0.88rem; font-weight: 800; color: var(--green-dark); margin-bottom: 6px; }
-    .list-item {
-      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
-      margin-bottom: 8px; background: #fff; display: flex; justify-content: space-between;
-      align-items: center; gap: 10px;
-    }
-    .item-title { font-weight: 800; font-size: 0.92rem; }
-    .item-sub { font-size: 0.79rem; color: var(--muted); margin-top: 2px; }
-    .empty { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 14px; }
-    .report-line {
-      display: flex; justify-content: space-between; padding: 8px 0;
-      border-bottom: 1px dashed var(--border); font-size: 0.92rem;
-    }
-
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
-      border-top: 1px solid var(--border); display: flex; overflow-x: auto; gap: 2px;
-      padding: 6px 6px 10px; z-index: 50; box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
-    }
-    .nav-btn {
-      min-width: 68px; flex: 1 0 auto; background: none; border: none; border-radius: 10px;
-      padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px;
-      color: var(--muted); font-size: 0.72rem; font-weight: 700; cursor: pointer;
-    }
-    .nav-btn.active { background: var(--green-light); color: var(--green-dark); }
-    .nav-btn span:first-child { font-size: 1.2rem; }
+    .brand-icon { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,0.2); display: grid; place-items: center; font-size: 1.35rem; }
+    .pill { background: rgba(255,255,255,0.22); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .btn-ghost { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 8px 12px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+    .hero-bar { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .rate-box { background: rgba(0,0,0,0.18); border-radius: 12px; padding: 6px 10px; display: flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 700; }
+    .rate-box input { width: 74px; border: none; border-radius: 8px; padding: 4px 6px; font-weight: 800; color: var(--text); }
+    .rate-box button { background: #fff; color: var(--green-dark); border: none; border-radius: 8px; padding: 4px 8px; font-weight: 800; cursor: pointer; }
+    .hero-bar select { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35); border-radius: 12px; padding: 6px 10px; font-weight: 700; }
+    .hero-bar select option { color: var(--text); background: #fff; }
+    main { padding: 14px; max-width: 860px; margin: 0 auto; }
+    .view { display: none; } .view.active { display: block; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .kpi-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); }
+    .kpi.dark { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+    .kpi.dark .kpi-sub { color: rgba(255,255,255,0.85); }
+    .kpi-lbl { font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .kpi.dark .kpi-lbl { color: rgba(255,255,255,0.85); }
+    .kpi-val { font-size: 1.45rem; font-weight: 900; margin-top: 4px; }
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; font-weight: 600; }
+    .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .actions-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .btn { border: none; border-radius: 12px; padding: 11px 12px; font-weight: 800; color: #fff; cursor: pointer; font-size: 0.9rem; }
+    .btn-g { background: var(--green); } .btn-a { background: var(--amber); } .btn-n { background: var(--navy); }
+    .btn-soft { background: var(--soft); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 7px 12px; font-weight: 700; cursor: pointer; }
+    .btn-del { background: #fdecec; color: var(--danger); border: 1px solid #f5c2c4; border-radius: 8px; padding: 5px 9px; font-weight: 700; cursor: pointer; }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .chip { background: var(--soft); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .chip.active { background: var(--green); color: #fff; border-color: var(--green); }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: #fff; }
+    .empty { text-align: center; color: var(--muted); padding: 24px 12px; border: 1px dashed var(--border); border-radius: 14px; }
+    .line { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px dashed var(--border); font-size: 0.92rem; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 60; align-items: flex-end; justify-content: center; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 18px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .field { margin-bottom: 9px; }
+    label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    input, select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.9rem; }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: flex; overflow-x: auto; padding: 6px 4px 10px; z-index: 40; }
+    .nav button { flex: 1 0 68px; background: none; border: none; border-radius: 10px; padding: 5px 2px; color: var(--muted); font-size: 0.7rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+    .nav button.active { background: var(--green-light); color: var(--green-dark); }
+    @media print { .hero, .nav, .actions, .actions-2, .btn-ghost, .btn-soft, .btn-del, .modal-bg { display: none !important; } body { padding: 0; background: #fff; } }
   </style>
 </head>
 <body>
-
-  <header class="hero-header">
+  <header class="hero">
     <div class="hero-top">
       <div class="brand">
         <div class="brand-icon">🌱</div>
         <div>
-          <div class="brand-title-row">
-            <span class="brand-title">AgroControl</span>
-            <span class="pill-offline" id="net-pill">Offline</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong style="font-size:1.2rem;">AgroControl</strong>
+            <span class="pill" id="net-pill">Offline</span>
           </div>
-          <div class="finca-edit" onclick="editarFinca()">
-            <span id="nombre-finca">Mi Finca</span> ✏️
-          </div>
+          <div style="font-size:0.84rem;cursor:pointer;" onclick="editarFinca()"><span id="finca-nombre">Mi Finca</span> ✏️</div>
         </div>
       </div>
-      <button class="btn-backup" onclick="exportarRespaldo()">💾 Respaldo</button>
-      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importarRespaldo(event)" />
+      <button class="btn-ghost" onclick="exportarJSON()">💾 Respaldo</button>
     </div>
-
-    <div class="hero-controls">
+    <div class="hero-bar">
       <div class="rate-box">
-        <span>USD/Bs BCV</span>
-        <input type="number" id="tasa-usd" step="0.01" value="45.00" onchange="cambiarTasa(this.value)" />
-        <button class="btn-bcv" onclick="sincronizarBCV(true)">↻ BCV</button>
+        <span>USD/Bs</span>
+        <input type="number" step="0.01" id="tasa-input" value="45.00" onchange="cambiarTasa(this.value)" />
+        <button onclick="syncBCV(true)">↻ BCV</button>
       </div>
-      <div class="lote-filter">
-        <span>Lote:</span>
-        <select id="filtro-lote" onchange="renderTodo()">
-          <option value="ALL">Todos</option>
-        </select>
+      <div>
+        <span style="font-size:0.84rem;font-weight:700;">Lote:</span>
+        <select id="filtro-lote" onchange="render()"><option value="ALL">Todos</option></select>
       </div>
     </div>
-    <div class="rate-meta" id="bcv-status">Sin datos de ejemplo • Auto-sync BCV al conectar</div>
   </header>
 
   <main>
     <!-- INICIO -->
-    <section id="tab-inicio" class="tab-view active">
+    <section id="v-inicio" class="view active">
       <div class="card">
-        <div class="guide-header">
-          <span class="guide-tag">GUÍA RÁPIDA</span>
-          <span class="item-sub">Inicio limpio (0 registros)</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="color:var(--green);font-size:0.78rem;">GUÍA RÁPIDA</strong>
+          <button class="btn-soft" onclick="cargarEjemplo()">Cargar ejemplo</button>
         </div>
-        <div class="guide-title">Empieza en 3 pasos</div>
-        <div class="step-row">
-          <span><strong>1.</strong> Crea tu lote (ej. Tomate Lote 1)</span>
-          <button class="step-action" onclick="irTab('lotes')">+ Lote</button>
-        </div>
-        <div class="step-row">
-          <span><strong>2.</strong> Carga insumos (IRAC/FRAC/HRAC o abonos)</span>
-          <button class="step-action" onclick="irTab('almacen')">+ Insumo</button>
-        </div>
-        <div class="step-row">
-          <span><strong>3.</strong> Registra movimiento (compra o venta)</span>
-          <button class="step-action" onclick="irTab('caja')">+ Venta</button>
-        </div>
+        <h3 style="margin-bottom:8px;">Empieza en 3 pasos</h3>
+        <div class="row"><span><strong>1.</strong> Crea tu lote (ej. Tomate Lote 1)</span><button class="btn-soft" onclick="openModal('m-lote')">+ Lote</button></div>
+        <div class="row"><span><strong>2.</strong> Compra insumos en Caja (pasan a Almacén)</span><button class="btn-soft" onclick="openModal('m-insumo')">+ Insumo</button></div>
+        <div class="row"><span><strong>3.</strong> Registra venta, gasto o aporte de socio</span><button class="btn-soft" onclick="openModal('m-venta')">+ Venta</button></div>
       </div>
 
       <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-label" id="label-ingresos">INGRESOS (TODOS)</div>
-          <div class="kpi-usd income" id="kpi-ingresos-usd">$0.00</div>
-          <div class="kpi-bs" id="kpi-ingresos-bs">Bs. 0,00</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">GASTOS TOTALES</div>
-          <div class="kpi-usd expense" id="kpi-gastos-usd">$0.00</div>
-          <div class="kpi-bs" id="kpi-gastos-bs">Bs. 0,00</div>
-        </div>
+        <div class="kpi"><div class="kpi-lbl">Ingresos (Ventas)</div><div class="kpi-val" id="k-ing" style="color:var(--green);">$0.00</div><div class="kpi-sub" id="k-ing-bs">Bs. 0,00</div></div>
+        <div class="kpi"><div class="kpi-lbl">Gastos Totales</div><div class="kpi-val" id="k-gas" style="color:var(--danger);">$0.00</div><div class="kpi-sub" id="k-gas-bs">Bs. 0,00</div></div>
+        <div class="kpi"><div class="kpi-lbl">Valor en Almacén</div><div class="kpi-val" id="k-alm">$0.00</div><div class="kpi-sub" id="k-alm-cnt">0 insumos</div></div>
+        <div class="kpi dark"><div class="kpi-lbl">Utilidad Neta</div><div class="kpi-val" id="k-net">$0.00</div><div class="kpi-sub" id="k-net-bs">Bs. 0,00</div></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-g" onclick="openModal('m-venta')">+ Venta</button>
+        <button class="btn btn-a" onclick="openModal('m-insumo')">+ Insumo</button>
+        <button class="btn btn-n" onclick="openModal('m-trato')">+ Trato</button>
       </div>
 
       <div class="card">
-        <h2>Resumen operativo</h2>
-        <div class="report-line"><span>Lotes activos</span><strong id="res-lotes">0</strong></div>
-        <div class="report-line"><span>Ítems en almacén</span><strong id="res-almacen">0</strong></div>
-        <div class="report-line"><span>Jornales registrados</span><strong id="res-jornales">0</strong></div>
-        <div class="report-line"><span>Socios</span><strong id="res-socios">0</strong></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong id="k-lotes-title">Lotes Activos (0)</strong>
+          <button class="btn-soft" onclick="ir('lotes')">Ver todos →</button>
+        </div>
+        <div id="inicio-lotes"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:6px;">Glosario rápido de campo</h3>
+        <p style="font-size:0.86rem;color:var(--muted);line-height:1.5;">
+          <strong>IRAC / FRAC / HRAC:</strong> grupo químico del producto; rotarlos evita resistencia.<br/>
+          <strong>DDT:</strong> días después del trasplante para ubicar la etapa del cultivo.<br/>
+          <strong>Tasa BCV:</strong> referencia USD/Bs editable o actualizable con red.
+        </p>
       </div>
     </section>
 
     <!-- LOTES -->
-    <section id="tab-lotes" class="tab-view">
-      <div class="card">
-        <h2>Nuevo lote</h2>
-        <div class="grid-2">
-          <div class="field"><label>Nombre</label><input id="lote-nombre" placeholder="Tomate Lote 1" /></div>
-          <div class="field"><label>Variedad / Cultivo</label><input id="lote-cultivo" placeholder="Magnate / Vanessa / Shanty" /></div>
-        </div>
-        <div class="grid-2">
-          <div class="field"><label>Plantas / Área</label><input id="lote-area" placeholder="10,000 plantas" /></div>
-          <div class="field"><label>Fecha siembra</label><input type="date" id="lote-fecha" /></div>
-        </div>
-        <button class="btn-primary" onclick="agregarLote()">Guardar lote</button>
+    <section id="v-lotes" class="view">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong id="lotes-count">Lotes y Cultivos (0)</strong>
+        <button class="btn btn-g" onclick="openModal('m-lote')">+ Lote</button>
       </div>
-      <div class="card"><h2>Lotes</h2><div id="lista-lotes"></div></div>
+      <div id="lista-lotes"></div>
     </section>
 
     <!-- ALMACÉN -->
-    <section id="tab-almacen" class="tab-view">
-      <div class="card">
-        <h2>Registrar compra / insumo en almacén</h2>
-        <div class="grid-2">
-          <div class="field"><label>Nombre comercial o insumo</label><input id="ins-nombre" placeholder="Ej. Actara, Ridomil, 20-20-20" oninput="autodetectarActivo()" /></div>
-          <div class="field">
-            <label>Categoría</label>
-            <select id="ins-cat" onchange="aplicarSugerenciaCategoria()">
-              <option value="IRAC">Insecticida / Acaricida (IRAC)</option>
-              <option value="FRAC">Fungicida (FRAC)</option>
-              <option value="HRAC">Herbicida (HRAC)</option>
-              <option value="EDAFICO">Abono edáfico (suelo)</option>
-              <option value="HIDROSOLUBLE">Fertilizante hidrosoluble</option>
-              <option value="BIO">Bioestimulante / Quelato / Ácido</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field"><label>Principio activo detectado / manual</label><input id="ins-activo" placeholder="Ej. Clorantraniliprol, Mancozeb" /></div>
-          <div class="field"><label>Código MoA (IRAC / FRAC / HRAC / Tipo)</label><input id="ins-moa" placeholder="Ej. IRAC 28, FRAC M03, HRAC 9" /></div>
-        </div>
-        <div class="grid-2">
-          <div class="field"><label>Cantidad</label><input type="number" step="0.01" id="ins-cant" placeholder="25" /></div>
-          <div class="field"><label>Unidad</label><input id="ins-unidad" placeholder="kg / L / sacos" /></div>
-        </div>
-        <div class="field">
-          <label>Opciones rápidas de nutrición / manejo (toca para rellenar)</label>
-          <div class="chip-row" id="chips-nutricion"></div>
-        </div>
-        <div id="ins-preview" class="item-sub" style="margin-bottom:10px;"></div>
-        <button class="btn-primary" onclick="agregarInsumo()">Guardar insumo y registrar en caja</button>
+    <section id="v-almacen" class="view">
+      <div class="chips" id="alm-chips"></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <button class="btn-soft" onclick="toggleAgrupar()">Agrupar por grupo activo</button>
+        <button class="btn btn-g" onclick="openModal('m-insumo')">+ Insumo</button>
       </div>
-
-      <div class="card"><h2>Agrupación IRAC completo</h2><div id="grupo-irac"></div></div>
-      <div class="card"><h2>Agrupación FRAC completo</h2><div id="grupo-frac"></div></div>
-      <div class="card"><h2>Agrupación HRAC completo</h2><div id="grupo-hrac"></div></div>
-      <div class="card"><h2>Edáficos, hidrosolubles y nutrición</h2><div id="grupo-nutricion"></div></div>
+      <div id="lista-almacen"></div>
     </section>
 
     <!-- TRATOS -->
-    <section id="tab-tratos" class="tab-view">
-      <div class="card">
-        <h2>Nuevo trato / aplicación</h2>
-        <div id="alerta-rotacion" class="alert-box" style="display:none;"></div>
-        <div class="grid-2">
-          <div class="field"><label>Lote</label><select id="trato-lote"></select></div>
-          <div class="field"><label>Insumo del almacén</label><select id="trato-insumo" onchange="verificarRotacionLote()"></select></div>
-        </div>
-        <div class="grid-2">
-          <div class="field"><label>Cantidad a descontar</label><input type="number" step="0.01" id="trato-dosis" placeholder="0" /></div>
-          <div class="field"><label>Fecha</label><input type="date" id="trato-fecha" /></div>
-        </div>
-        <div class="field"><label>Nota / pH / Etapas</label><input id="trato-nota" placeholder="Ej. Buffer pH 6.2, fertirriego" /></div>
-        <button class="btn-primary" onclick="agregarTrato()">Aplicar y descontar stock</button>
+    <section id="v-tratos" class="view">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div><strong id="tratos-count">Aplicaciones (0)</strong><div style="font-size:0.78rem;color:var(--muted);">Alerta si repites grupo activo en 30 días</div></div>
+        <button class="btn btn-g" onclick="openModal('m-trato')">+ Aplicar</button>
       </div>
-      <div class="card"><h2>Historial de tratos</h2><div id="lista-tratos"></div></div>
+      <div id="lista-tratos"></div>
     </section>
 
     <!-- COSECHA -->
-    <section id="tab-cosecha" class="tab-view">
-      <div class="card">
-        <h2>Registrar cosecha</h2>
-        <div class="grid-2">
-          <div class="field"><label>Lote</label><select id="cos-lote"></select></div>
-          <div class="field"><label>Cantidad (kg / cestas)</label><input type="number" step="0.01" id="cos-cant" placeholder="450" /></div>
-        </div>
-        <div class="grid-2">
-          <div class="field"><label>Merma / Descarte</label><input type="number" step="0.01" id="cos-merma" placeholder="0" /></div>
-          <div class="field"><label>Fecha</label><input type="date" id="cos-fecha" /></div>
-        </div>
-        <button class="btn-primary" onclick="agregarCosecha()">Guardar cosecha</button>
+    <section id="v-cosecha" class="view">
+      <div class="kpi-3">
+        <div class="kpi"><div class="kpi-lbl">Cestas (24kg)</div><div class="kpi-val" id="c-cestas">0</div></div>
+        <div class="kpi"><div class="kpi-lbl">Kg Netos</div><div class="kpi-val" id="c-kg" style="color:var(--green);">0.0</div></div>
+        <div class="kpi"><div class="kpi-lbl">Mermas (kg)</div><div class="kpi-val" id="c-merma" style="color:var(--danger);">0.0</div></div>
       </div>
-      <div class="card"><h2>Cosechas</h2><div id="lista-cosecha"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong id="cos-count">Registros de Cosecha (0)</strong>
+        <button class="btn btn-g" onclick="openModal('m-cosecha')">+ Cosecha</button>
+      </div>
+      <div id="lista-cosecha"></div>
     </section>
 
     <!-- CAJA -->
-    <section id="tab-caja" class="tab-view">
-      <div class="card">
-        <h2>Movimiento de caja</h2>
-        <div class="grid-2">
-          <div class="field">
-            <label>Tipo</label>
-            <select id="caja-tipo">
-              <option value="ingreso">Venta / Ingreso</option>
-              <option value="gasto">Compra / Gasto</option>
-            </select>
-          </div>
-          <div class="field"><label>Lote</label><select id="caja-lote"></select></div>
-        </div>
-        <div class="grid-2">
-          <div class="field"><label>Concepto</label><input id="caja-concepto" placeholder="Venta pimentón / Semilla" /></div>
-          <div class="field"><label>Monto USD ($)</label><input type="number" step="0.01" id="caja-usd" placeholder="100.00" /></div>
-        </div>
-        <button class="btn-primary" onclick="agregarCaja()">Registrar movimiento</button>
+    <section id="v-caja" class="view">
+      <div class="actions">
+        <button class="btn btn-g" onclick="openModal('m-venta')">+ Venta</button>
+        <button class="btn btn-a" onclick="openModal('m-insumo')">+ Insumo</button>
+        <button class="btn btn-n" onclick="openModal('m-gasto')">+ Gasto/Maq.</button>
       </div>
-      <div class="card"><h2>Movimientos</h2><div id="lista-caja"></div></div>
+      <div class="chips">
+        <button class="chip active" data-cf="ALL" onclick="setCajaFilter('ALL',this)">Todos</button>
+        <button class="chip" data-cf="venta" onclick="setCajaFilter('venta',this)">Ventas</button>
+        <button class="chip" data-cf="insumo" onclick="setCajaFilter('insumo',this)">Insumos</button>
+        <button class="chip" data-cf="gasto" onclick="setCajaFilter('gasto',this)">Gastos</button>
+      </div>
+      <div id="lista-caja"></div>
     </section>
 
     <!-- JORNALES -->
-    <section id="tab-jornales" class="tab-view">
-      <div class="card">
-        <h2>Registrar jornal</h2>
-        <div class="grid-2">
-          <div class="field"><label>Trabajador</label><input id="jor-nombre" placeholder="Nombre" /></div>
-          <div class="field"><label>Lote</label><select id="jor-lote"></select></div>
-        </div>
-        <div class="grid-2">
-          <div class="field"><label>Monto USD ($)</label><input type="number" step="0.01" id="jor-monto" placeholder="12.00" /></div>
-          <div class="field"><label>Fecha</label><input type="date" id="jor-fecha" /></div>
-        </div>
-        <button class="btn-primary" onclick="agregarJornal()">Guardar jornal</button>
+    <section id="v-jornales" class="view">
+      <div class="kpi-3">
+        <div class="kpi"><div class="kpi-lbl">Ganado</div><div class="kpi-val" id="j-ganado">$0.00</div></div>
+        <div class="kpi"><div class="kpi-lbl">Adelantos</div><div class="kpi-val" id="j-adel" style="color:var(--amber);">$0.00</div></div>
+        <div class="kpi"><div class="kpi-lbl">Neto Pagar</div><div class="kpi-val" id="j-neto" style="color:var(--green);">$0.00</div></div>
       </div>
-      <div class="card"><h2>Jornales</h2><div id="lista-jornales"></div></div>
+      <div class="actions">
+        <button class="btn btn-g" onclick="openModal('m-obrero')">+ Obrero</button>
+        <button class="btn btn-n" onclick="openModal('m-jornal')">+ Jornal</button>
+        <button class="btn btn-a" onclick="openModal('m-adelanto')">+ Adelanto</button>
+      </div>
+      <div class="card"><strong style="font-size:0.82rem;color:var(--muted);">CIERRE DE SEMANA (SALDO POR OBRERO)</strong><div id="lista-obreros" style="margin-top:8px;"></div></div>
     </section>
 
     <!-- SOCIOS -->
-    <section id="tab-socios" class="tab-view">
-      <div class="card">
-        <h2>Agregar socio</h2>
-        <div class="grid-2">
-          <div class="field"><label>Nombre</label><input id="soc-nombre" placeholder="Socio" /></div>
-          <div class="field"><label>Participación (%)</label><input type="number" step="0.1" id="soc-pct" placeholder="50" /></div>
-        </div>
-        <button class="btn-primary" onclick="agregarSocio()">Guardar socio</button>
+    <section id="v-socios" class="view">
+      <div class="actions-2">
+        <button class="btn btn-g" onclick="openModal('m-socio')">+ Socio</button>
+        <button class="btn btn-n" onclick="openModal('m-aporte')">+ Aporte</button>
       </div>
-      <div class="card"><h2>Socios y liquidación estimada</h2><div id="lista-socios"></div></div>
+      <div class="card"><strong style="font-size:0.82rem;color:var(--muted);">LIQUIDACIÓN FINAL DE SOCIOS</strong><div id="lista-socios" style="margin-top:8px;"></div></div>
+      <div class="card"><strong style="font-size:0.82rem;color:var(--muted);">APORTES REGISTRADOS</strong><div id="lista-aportes" style="margin-top:8px;"></div></div>
     </section>
 
     <!-- REPORTES -->
-    <section id="tab-reportes" class="tab-view">
+    <section id="v-reportes" class="view">
       <div class="card">
-        <h2>Balance del filtro actual</h2>
-        <div class="report-line"><span>Ingresos USD</span><strong id="rep-ing">$0.00</strong></div>
-        <div class="report-line"><span>Gastos caja + jornales USD</span><strong id="rep-gas">$0.00</strong></div>
-        <div class="report-line"><span>Cosecha neta (sin merma)</span><strong id="rep-cos">0</strong></div>
-        <div class="report-line"><span>Utilidad neta USD</span><strong id="rep-neto">$0.00</strong></div>
-        <div class="report-line"><span>Utilidad neta Bs. (BCV)</span><strong id="rep-neto-bs">Bs. 0,00</strong></div>
-        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-soft" onclick="document.getElementById('import-file').click()">📥 Importar JSON</button>
-          <button class="btn-soft" onclick="sincronizarBCV(true)">↻ Actualizar BCV</button>
-          <button class="btn-del" onclick="limpiarTodo()">🗑 Vaciar datos</button>
+        <h2 id="rep-titulo" style="margin-bottom:4px;">Resumen Mi Finca</h2>
+        <div id="rep-sub" style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;"></div>
+        <div class="line"><span>Ingresos (Ventas)</span><strong id="r-ing" style="color:var(--green);">$0.00</strong></div>
+        <div class="line"><span>Aportes de Socios (Caja)</span><strong id="r-apo">$0.00</strong></div>
+        <div class="line"><span>Compras de Insumos</span><strong id="r-ins" style="color:var(--danger);">-$0.00</strong></div>
+        <div class="line"><span>Gastos y Maquinaria</span><strong id="r-maq" style="color:var(--danger);">-$0.00</strong></div>
+        <div class="line"><span>Jornales</span><strong id="r-jor" style="color:var(--danger);">-$0.00</strong></div>
+        <div class="line"><span>Utilidad Neta</span><div><strong id="r-net" style="color:var(--green);">$0.00</strong><div id="r-net-bs" style="font-size:0.82rem;color:var(--muted);text-align:right;">Bs. 0,00</div></div></div>
+        <div class="line"><span>Cosecha Total</span><strong id="r-cos">0 cestas (0.0 kg)</strong></div>
+        <div class="line"><span>Mermas</span><strong id="r-mer">0.0 kg</strong></div>
+        <div class="line"><span>Valor en Almacén</span><strong id="r-alm">$0.00</strong></div>
+        <div class="actions-2" style="margin-top:14px;margin-bottom:0;">
+          <button class="btn-soft" style="padding:12px;" onclick="compartirWhatsApp()">📱 Compartir WhatsApp</button>
+          <button class="btn btn-g" onclick="window.print()">🖨️ Imprimir / PDF</button>
         </div>
       </div>
     </section>
   </main>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="inicio" onclick="irTab('inicio')"><span>🏠</span><span>Inicio</span></button>
-    <button class="nav-btn" data-tab="lotes" onclick="irTab('lotes')"><span>🌱</span><span>Lotes</span></button>
-    <button class="nav-btn" data-tab="almacen" onclick="irTab('almacen')"><span>📦</span><span>Almacén</span></button>
-    <button class="nav-btn" data-tab="tratos" onclick="irTab('tratos')"><span>🧪</span><span>Tratos</span></button>
-    <button class="nav-btn" data-tab="cosecha" onclick="irTab('cosecha')"><span>🧺</span><span>Cosecha</span></button>
-    <button class="nav-btn" data-tab="caja" onclick="irTab('caja')"><span>💰</span><span>Caja</span></button>
-    <button class="nav-btn" data-tab="jornales" onclick="irTab('jornales')"><span>👷</span><span>Jornales</span></button>
-    <button class="nav-btn" data-tab="socios" onclick="irTab('socios')"><span>🤝</span><span>Socios</span></button>
-    <button class="nav-btn" data-tab="reportes" onclick="irTab('reportes')"><span>📊</span><span>Reportes</span></button>
+  <nav class="nav">
+    <button class="active" data-t="inicio" onclick="ir('inicio')"><span>🏠</span><span>Inicio</span></button>
+    <button data-t="lotes" onclick="ir('lotes')"><span>🌱</span><span>Lotes</span></button>
+    <button data-t="almacen" onclick="ir('almacen')"><span>📦</span><span>Almacén</span></button>
+    <button data-t="tratos" onclick="ir('tratos')"><span>🧪</span><span>Tratos</span></button>
+    <button data-t="cosecha" onclick="ir('cosecha')"><span>🧺</span><span>Cosecha</span></button>
+    <button data-t="caja" onclick="ir('caja')"><span>💰</span><span>Caja</span></button>
+    <button data-t="jornales" onclick="ir('jornales')"><span>👷</span><span>Jornales</span></button>
+    <button data-t="socios" onclick="ir('socios')"><span>🤝</span><span>Socios</span></button>
+    <button data-t="reportes" onclick="ir('reportes')"><span>📊</span><span>Reportes</span></button>
   </nav>
 
+  <!-- MODALES -->
+  <div class="modal-bg" id="m-lote"><div class="modal">
+    <div class="modal-head"><h3>Nuevo Lote</h3><button class="btn-soft" onclick="closeModal('m-lote')">✕</button></div>
+    <div class="grid-2"><div class="field"><label>Nombre</label><input id="l-nom" placeholder="Tomate Magnate Lote 1"/></div><div class="field"><label>Plantas / Área</label><input id="l-area" placeholder="10,000 plantas"/></div></div>
+    <div class="field"><label>Fecha siembra</label><input type="date" id="l-fec"/></div>
+    <button class="btn btn-g" style="width:100%" onclick="saveLote()">Guardar Lote</button>
+  </div></div>
+
+  <div class="modal-bg" id="m-venta"><div class="modal">
+    <div class="modal-head"><h3>Nueva Venta / Factura</h3><button class="btn-soft" onclick="closeModal('m-venta')">✕</button></div>
+    <div class="grid-2"><div class="field"><label>Fecha</label><input type="date" id="v-fec"/></div><div class="field"><label>Factura</label><input id="v-fac" value="FAC-0001"/></div></div>
+    <div class="grid-2"><div class="field"><label>Lote</label><select id="v-lote"></select></div><div class="field"><label>Cliente</label><input id="v-cli" placeholder="Nombre del cliente"/></div></div>
+    <div class="grid-2"><div class="field"><label>Cédula / RIF</label><input id="v-rif" placeholder="J-00000000-0"/></div><div class="field"><label>Estado</label><select id="v-est"><option>Pagada</option><option>Pendiente</option></select></div></div>
+    <div class="grid-3"><div class="field"><label>Unidad</label><select id="v-und"><option>kg</option><option>cestas (24kg)</option></select></div><div class="field"><label>Cant.</label><input type="number" step="0.01" id="v-cant" oninput="calcVenta()"/></div><div class="field"><label>$/und</label><input type="number" step="0.01" id="v-pre" oninput="calcVenta()"/></div></div>
+    <div class="card" style="padding:10px;background:var(--soft);display:flex;justify-content:space-between;"><span id="v-res-u">0 kg</span><strong id="v-res-m">$0.00</strong></div>
+    <button class="btn btn-g" style="width:100%" onclick="saveVenta()">Guardar Venta</button>
+  </div></div>
+
+  <div class="modal-bg" id="m-insumo"><div class="modal">
+    <div class="modal-head"><h3>Compra de Insumo</h3><button class="btn-soft" onclick="closeModal('m-insumo')">✕</button></div>
+    <div class="grid-2"><div class="field"><label>Fecha</label><input type="date" id="i-fec"/></div><div class="field"><label>Lote</label><select id="i-lote"></select></div></div>
+    <div class="field"><label>Nombre comercial</label><input id="i-nom" placeholder="Ej. Actara, Ridomil, 20-20-20" oninput="autoDetect()"/></div>
+    <div class="grid-2"><div class="field"><label>Principio activo</label><input id="i-act"/></div><div class="field"><label>Grupo activo</label><input id="i-grp" placeholder="IRAC 4A / FRAC M03"/></div></div>
+    <div class="grid-2"><div class="field"><label>Categoría</label><select id="i-cat"><option>Insecticida</option><option>Fungicida</option><option>Herbicida</option><option>Fertilizante</option><option>Bioestimulante</option></select></div><div class="field"><label>Unidad</label><select id="i-und"><option>L</option><option>Kg</option><option>cc</option><option>g</option><option>Sobre</option><option>Saco</option></select></div></div>
+    <div class="grid-2"><div class="field"><label>Cantidad</label><input type="number" step="0.01" id="i-cant" value="1"/></div><div class="field"><label>Precio $/und</label><input type="number" step="0.01" id="i-pre"/></div></div>
+    <div class="grid-2"><div class="field"><label>Proveedor</label><input id="i-prov"/></div><div class="field"><label>Pagado con</label><select id="i-origen"><option>Caja común</option><option>Aporte socio</option></select></div></div>
+    <button class="btn btn-a" style="width:100%" onclick="saveInsumo()">Guardar Compra (+Stock)</button>
+  </div></div>
+
+  <div class="modal-bg" id="m-gasto"><div class="modal">
+    <div class="modal-head"><h3>Registrar Gasto / Maquinaria</h3><button class="btn-soft" onclick="closeModal('m-gasto')">✕</button></div>
+    <div class="grid-2"><div class="field"><label>Fecha</label><input type="date" id="g-fec"/></div><div class="field"><label>Lote</label><select id="g-lote"></select></div></div>
+    <div class="field"><label>Categoría</label><select id="g-cat"><option>Maquinaria</option><option>Combustible</option><option>Flete / Transporte</option><option>Mantenimiento</option><option>Riego / Energía</option><option>Otro</option></select></div>
+    <div class="field"><label>Descripción</label><input id="g-desc" placeholder="Ej. Alquiler tractor 2 horas"/></div>
+    <div class="grid-2"><div class="field"><label>Monto ($)</label><input type="number" step="0.01" id="g-usd"/></div><div class="field"><label>Proveedor / Operador</label><input id="g-prov"/></div></div>
+    <div class="field"><label>Pagado con</label><select id="g-origen"><option>Caja común</option><option>Aporte socio</option></select></div>
+    <button class="btn btn-n" style="width:100%" onclick="saveGasto()">Guardar Gasto</button>
+  </div></div>
+
+  <div class="modal-bg" id="m-trato"><div class="modal">
+    <div class="modal-head"><h3>Aplicar Tratamiento</h3><button class="btn-soft" onclick="closeModal('m-trato')">✕</button></div>
+    <div class="grid-2"><div class="field"><label>Lote</label><select id="t-lote"></select></div><div class="field"><label>Insumo</label><select id="t-ins"></select></div></div>
+    <div class="grid-2"><div class="field"><label>Cantidad a descontar</label><input type="number" step="0.01" id="t-cant"/></div><div class="field"><label>Fecha</label><input type="date" id="t-fec"/></div></div>
+    <div class="field"><label>Nota / pH</label><input id="t-nota" placeholder="Buffer pH 6.2"/></div>
+    <button class="btn btn-n" style="width:100%" onclick="saveTrato()">Aplicar y Descontar</button>
+  </div></div>
+
+  <div class="modal-bg" id="m-cosecha"><div class="modal">
+    <div class="modal-head"><h3>Registrar Cosecha</h3><button class="btn-soft" onclick="closeModal('m-cosecha')">✕</button></div>
+    <div class="grid-2"><div class="field"><label>Lote</label><select id="c-lote"></select></div><div class="field"><label>Fecha</label><input type="date" id="c-fec"/></div></div>
+    <div class="grid-2"><div class="field"><label>Kg cosechados</label><input type="number" step="0.1" id="c-kg-in"/></div><div class="field"><label>Mermas (kg)</label><input type="number" step="0.1" id="c-mer-in" value="0"/></div></div>
+    <button class="btn btn-g" style="width:100%" onclick="saveCosecha()">Guardar Cosecha</button>
+  </div></div>
+
+  <div class="modal-bg" id="m-obrero"><div class="modal">
+    <div class="modal-head"><h3>Nuevo Obrero</h3><button class="btn-soft" onclick="closeModal('m-obrero')">✕</button></div>
+    <div class="field"><label>Nombre</label><input id="o-nom"/></div>
+    <button class="btn btn-g" style="width:100%" onclick="saveObrero()">Guardar</button>
+  </div></div>
+
+  <div class="modal-bg" id="m-jornal"><div class="modal">
+    <div class="modal-head"><h3>Registrar Jornal</h3><button class="btn-soft" onclick="closeModal('m-jornal')">✕</button></div>
+    <div class="grid-2"><div class="field"><label>Obrero</label><select id="j-obr"></select></div><div class="field"><label>Lote</label><select id="j-lote"></select></div></div>
+    <div class="grid-2"><div class="field"><label>Monto ($)</label><input type="number" step="0.01" id="j-usd"/></div><div class="field"><label>Fecha</label><input type="date" id="j-fec"/></div></div>
+    <button class="btn btn-n" style="width:100%" onclick="saveJornal()">Guardar</button>
+  </div></div>
+
+  <div class="modal-bg" id="m-adelanto"><div class="modal">
+    <div class="modal-head"><h3>Registrar Adelanto</h3><button class="btn-soft" onclick="closeModal('m-adelanto')">✕</button></div>
+    <div class="grid-2"><div class="field"><label>Obrero</label><select id="ad-obr"></select></div><div class="field"><label>Monto ($)</label><input type="number" step="0.01" id="ad-usd"/></div></div>
+    <button class="btn btn-a" style="width:100%" onclick="saveAdelanto()">Guardar</button>
+  </div></div>
+
+  <div class="modal-bg" id="m-socio"><div class="modal">
+    <div class="modal-head"><h3>Nuevo Socio</h3><button class="btn-soft" onclick="closeModal('m-socio')">✕</button></div>
+    <div class="grid-2"><div class="field"><label>Nombre</label><input id="s-nom"/></div><div class="field"><label>Participación (%)</label><input type="number" step="0.1" id="s-pct"/></div></div>
+    <button class="btn btn-g" style="width:100%" onclick="saveSocio()">Guardar</button>
+  </div></div>
+
+  <div class="modal-bg" id="m-aporte"><div class="modal">
+    <div class="modal-head"><h3>Aporte de Socio</h3><button class="btn-soft" onclick="closeModal('m-aporte')">✕</button></div>
+    <div class="grid-2"><div class="field"><label>Socio</label><select id="ap-soc"></select></div><div class="field"><label>Lote</label><select id="ap-lote"></select></div></div>
+    <div class="grid-2"><div class="field"><label>Monto ($)</label><input type="number" step="0.01" id="ap-usd"/></div><div class="field"><label>Detalle</label><input id="ap-det" placeholder="Capital / Insumos"/></div></div>
+    <button class="btn btn-n" style="width:100%" onclick="saveAporte()">Registrar Aporte</button>
+  </div></div>
+
   <script>
-    const KEY = 'agrocontrol_offline_v3';
-
-    // Diccionario de referencia MoA (IRAC / FRAC / HRAC) y opciones nutricionales
-    const MOA_CATALOG = [
-      // IRAC
-      { keys: ['tiametoxam','imidacloprid','acetamiprid','clotianidin','actara','confidor'], activo: 'Neonicotinoide', cat: 'IRAC', code: 'IRAC 4A', label: 'IRAC 4A - Nicotínicos', warnPolinizador: true },
-      { keys: ['clorantraniliprol','ciantraniliprol','coragen','prevathon'], activo: 'Diamida antranílica', cat: 'IRAC', code: 'IRAC 28', label: 'IRAC 28 - Diamidas' },
-      { keys: ['spinosad','spinetoram','delegate'], activo: 'Espinosina', cat: 'IRAC', code: 'IRAC 5', label: 'IRAC 5 - Espinosinas' },
-      { keys: ['abamectina','emamectina','vertimek'], activo: 'Avermectina', cat: 'IRAC', code: 'IRAC 6', label: 'IRAC 6 - Avermectinas' },
-      { keys: ['lambda-cihalotrina','cipermetrina','deltametrina','bifentrina'], activo: 'Piretroide', cat: 'IRAC', code: 'IRAC 3A', label: 'IRAC 3A - Piretroides' },
-      { keys: ['clorpirifos','malation','dimetoato'], activo: 'Organofosforado', cat: 'IRAC', code: 'IRAC 1B', label: 'IRAC 1B - Organofosforados' },
-      { keys: ['metomilo','carbofurano'], activo: 'Carbamato', cat: 'IRAC', code: 'IRAC 1A', label: 'IRAC 1A - Carbamatos' },
-      { keys: ['indoxacarb','metaflumizona'], activo: 'Oxadiazina', cat: 'IRAC', code: 'IRAC 22A', label: 'IRAC 22A - Bloqueadores de sodio' },
-      { keys: ['espiromesifen','espirotetramat','movento'], activo: 'Tetrónico/Tetramato', cat: 'IRAC', code: 'IRAC 23', label: 'IRAC 23 - Inhibidores síntesis lípidos' },
-      { keys: ['flonicamid'], activo: 'Flonicamid', cat: 'IRAC', code: 'IRAC 29', label: 'IRAC 29 - Moduladores cordotonales' },
-      // FRAC
-      { keys: ['mancozeb','captan','clorotalonil','cobre','oxicloruro'], activo: 'Multisitio de contacto', cat: 'FRAC', code: 'FRAC M03/M01', label: 'FRAC M - Multisito contacto' },
-      { keys: ['azoxistrobina','piraclostrobina','trifloxistrobina','ortiva'], activo: 'Estrobilurina (QoI)', cat: 'FRAC', code: 'FRAC 11', label: 'FRAC 11 - QoI Estrobilurinas' },
-      { keys: ['difenoconazol','tebuconazol','propiconazol'], activo: 'Triazol (DMI)', cat: 'FRAC', code: 'FRAC 3', label: 'FRAC 3 - DMI Triazoles' },
-      { keys: ['boscalid','fluxapiroxad','fluopyram'], activo: 'SDHI', cat: 'FRAC', code: 'FRAC 7', label: 'FRAC 7 - SDHI' },
-      { keys: ['metalaxil','mefenoxam','ridomil'], activo: 'Fenilamida (PA)', cat: 'FRAC', code: 'FRAC 4', label: 'FRAC 4 - PA Fenilamidas' },
-      { keys: ['dimetomorf','mandipropamida'], activo: 'CAA', cat: 'FRAC', code: 'FRAC 40', label: 'FRAC 40 - CAA' },
-      { keys: ['ciprodinil','pirimetanil'], activo: 'AP', cat: 'FRAC', code: 'FRAC 9', label: 'FRAC 9 - AP' },
-      // HRAC
-      { keys: ['glifosato','roundup'], activo: 'Glifosato (EPSPS)', cat: 'HRAC', code: 'HRAC 9', label: 'HRAC 9 - Inhibidores EPSPS' },
-      { keys: ['paraquat'], activo: 'Bipiridilo (PS I)', cat: 'HRAC', code: 'HRAC 22', label: 'HRAC 22 - Disruptores PS I' },
-      { keys: ['2,4-d','dicamba'], activo: 'Auxina sintética', cat: 'HRAC', code: 'HRAC 4', label: 'HRAC 4 - Auxinas sintéticas' },
-      { keys: ['metribuzin','atrazina','diuron'], activo: 'Inhibidor PS II', cat: 'HRAC', code: 'HRAC 5', label: 'HRAC 5 - Inhibidores PS II' },
-      { keys: ['metsulfuron','imazetapir'], activo: 'Inhibidor ALS', cat: 'HRAC', code: 'HRAC 2', label: 'HRAC 2 - Inhibidores ALS' },
-      { keys: ['oxifluorfen','fomesafen'], activo: 'Inhibidor PPO', cat: 'HRAC', code: 'HRAC 14', label: 'HRAC 14 - Inhibidores PPO' }
+    const KEY = 'agrocontrol_full_v1';
+    const RULES = [
+      { k:['actara','tiametoxam','imidacloprid','acetamiprid'], cat:'Insecticida', act:'Neonicotinoide', grp:'IRAC 4A' },
+      { k:['coragen','clorantraniliprol','prevathon'], cat:'Insecticida', act:'Diamida antranílica', grp:'IRAC 28' },
+      { k:['vertimek','abamectina','emamectina'], cat:'Insecticida', act:'Avermectina', grp:'IRAC 6' },
+      { k:['ridomil','metalaxil','mancozeb','antracol'], cat:'Fungicida', act:'Multisitio / Fenilamida', grp:'FRAC M03' },
+      { k:['ortiva','amistar','azoxistrobina','piraclostrobina'], cat:'Fungicida', act:'Estrobilurina', grp:'FRAC 11' },
+      { k:['roundup','glifosato','faena'], cat:'Herbicida', act:'Glifosato', grp:'HRAC 9' },
+      { k:['20-20-20','15-5-30','nitrato','mkp','urea','npk'], cat:'Fertilizante', act:'Nutrición NPK', grp:'NUT-NPK' }
     ];
+    const empty = () => ({ finca:'Mi Finca', tasa:45, lotes:[], almacen:[], tratos:[], cosechas:[], caja:[], obreros:[], jornadas:[], adelantos:[], socios:[], aportes:[] });
+    let db = JSON.parse(localStorage.getItem(KEY) || 'null') || empty();
+    let almFilter = 'Todas', agruparAlm = false, cajaFilter = 'ALL';
+    const hoy = () => new Date().toISOString().slice(0,10);
+    const save = () => { localStorage.setItem(KEY, JSON.stringify(db)); render(); };
+    const fmt = n => '$' + (n||0).toFixed(2);
+    const fmtBs = n => 'Bs. ' + ((n||0)*(db.tasa||1)).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const loteNom = id => id==='GENERAL' ? 'General' : (db.lotes.find(l=>l.id===id)?.nombre || 'General');
 
-    const NUTRICION_OPCIONES = [
-      { nombre: 'NPK 15-15-15 Granular', cat: 'EDAFICO', activo: 'N-P2O5-K2O edáfico', code: 'EDAFICO-NPK', unidad: 'sacos' },
-      { nombre: 'Urea 46-0-0', cat: 'EDAFICO', activo: 'Nitrógeno ureico', code: 'EDAFICO-N', unidad: 'sacos' },
-      { nombre: 'Sulfato de Potasio (SOP)', cat: 'EDAFICO', activo: 'K2O + S edáfico', code: 'EDAFICO-K', unidad: 'kg' },
-      { nombre: 'Ácido Fosfórico (Buffer pH)', cat: 'EDAFICO', activo: 'H3PO4 acidificante', code: 'EDAFICO-PH', unidad: 'L' },
-      { nombre: 'Hidrosoluble 20-20-20', cat: 'HIDROSOLUBLE', activo: 'NPK soluble balanceado', code: 'SOL-20-20-20', unidad: 'kg' },
-      { nombre: 'Hidrosoluble 15-5-30', cat: 'HIDROSOLUBLE', activo: 'Engorde potásico soluble', code: 'SOL-15-5-30', unidad: 'kg' },
-      { nombre: 'Nitrato de Calcio', cat: 'HIDROSOLUBLE', activo: 'Ca + NO3 soluble', code: 'SOL-CA', unidad: 'kg' },
-      { nombre: 'Sulfato de Magnesio', cat: 'HIDROSOLUBLE', activo: 'Mg + S soluble', code: 'SOL-MG', unidad: 'kg' },
-      { nombre: 'Ácidos Húmicos / Fúlvicos', cat: 'BIO', activo: 'Extracto húmico', code: 'BIO-HUM', unidad: 'L' },
-      { nombre: 'Aminoácidos + Boro/Zinc', cat: 'BIO', activo: 'Quelatos y L-aminoácidos', code: 'BIO-QUEL', unidad: 'L' }
-    ];
-
-    const defaultState = () => ({
-      finca: 'Mi Finca', tasa: 45, bcvActualizado: null, bcvFuente: 'manual',
-      lotes: [], almacen: [], tratos: [], cosechas: [], caja: [], jornales: [], socios: []
-    });
-
-    let db = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultState();
-
-    function save() {
-      localStorage.setItem(KEY, JSON.stringify(db));
-      renderTodo();
+    function ir(t){ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active')); document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.t===t)); document.getElementById('v-'+t).classList.add('active'); }
+    function openModal(id){
+      fillSelects();
+      ['l-fec','v-fec','i-fec','g-fec','t-fec','c-fec','j-fec'].forEach(x=>{const el=document.getElementById(x);if(el&&!el.value)el.value=hoy();});
+      document.getElementById(id).classList.add('open');
     }
-
-    function fmtBs(usd) {
-      return 'Bs. ' + ((usd || 0) * (db.tasa || 1)).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-    function fmtUsd(usd) { return '$' + (usd || 0).toFixed(2); }
-
-    function actualizarEstadoRed() {
-      document.getElementById('net-pill').textContent = navigator.onLine ? 'Online' : 'Offline';
-    }
-
-    async function sincronizarBCV(mostrarAviso = false) {
-      actualizarEstadoRed();
-      if (!navigator.onLine) {
-        if (mostrarAviso) alert('Sin conexión: se mantiene la última tasa BCV guardada.');
-        return;
-      }
-      const fuentes = [
-        { url: 'https://ve.dolarapi.com/v1/dolares/oficial', parse: d => Number(d?.promedio || d?.venta || d?.compra) },
-        { url: 'https://pydolarve.org/api/v1/dollar?page=bcv', parse: d => Number(d?.monitors?.usd?.price || d?.price) }
-      ];
-      for (const f of fuentes) {
-        try {
-          const ctrl = new AbortController();
-          const t = setTimeout(() => ctrl.abort(), 6000);
-          const res = await fetch(f.url, { signal: ctrl.signal, cache: 'no-store' });
-          clearTimeout(t);
-          if (!res.ok) continue;
-          const tasa = f.parse(await res.json());
-          if (tasa && tasa > 1) {
-            db.tasa = Number(tasa.toFixed(2));
-            db.bcvActualizado = new Date().toLocaleString('es-VE');
-            db.bcvFuente = 'BCV';
-            save();
-            if (mostrarAviso) alert(`Tasa BCV actualizada: Bs. ${db.tasa.toFixed(2)}`);
-            return;
-          }
-        } catch (_) {}
-      }
-      if (mostrarAviso) alert('No se pudo consultar la tasa BCV en este momento.');
-    }
-
-    function irTab(tab) {
-      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
-      document.getElementById('tab-' + tab).classList.add('active');
-    }
-
-    function editarFinca() {
-      const nuevo = prompt('Nombre de la finca:', db.finca);
-      if (nuevo && nuevo.trim()) { db.finca = nuevo.trim(); save(); }
-    }
-
-    function cambiarTasa(val) {
-      const n = parseFloat(val);
-      if (!isNaN(n) && n > 0) { db.tasa = Number(n.toFixed(2)); db.bcvFuente = 'manual'; save(); }
-    }
-
-    function loteNombre(id) {
-      if (!id || id === 'GENERAL') return 'General';
-      const l = db.lotes.find(x => x.id === id);
-      return l ? l.nombre : 'General';
-    }
-
-    function renderChipsNutricion() {
-      const wrap = document.getElementById('chips-nutricion');
-      wrap.innerHTML = NUTRICION_OPCIONES.map((o, idx) =>
-        `<button type="button" class="chip" onclick="usarOpcionNutricion(${idx})">${o.nombre}</button>`
-      ).join('');
-    }
-
-    function usarOpcionNutricion(idx) {
-      const o = NUTRICION_OPCIONES[idx];
-      document.getElementById('ins-nombre').value = o.nombre;
-      document.getElementById('ins-cat').value = o.cat;
-      document.getElementById('ins-activo').value = o.activo;
-      document.getElementById('ins-moa').value = o.code;
-      document.getElementById('ins-unidad').value = o.unidad;
-      actualizarPreviewInsumo();
-    }
-
-    function aplicarSugerenciaCategoria() {
-      const cat = document.getElementById('ins-cat').value;
-      const moaInput = document.getElementById('ins-moa');
-      if (cat === 'EDAFICO' && !moaInput.value) moaInput.value = 'EDAFICO-NPK';
-      if (cat === 'HIDROSOLUBLE' && !moaInput.value) moaInput.value = 'SOL-NPK';
-      if (cat === 'BIO' && !moaInput.value) moaInput.value = 'BIO-ORG';
-      actualizarPreviewInsumo();
-    }
-
-    function autodetectarActivo() {
-      const txt = document.getElementById('ins-nombre').value.toLowerCase();
-      const match = MOA_CATALOG.find(item => item.keys.some(k => txt.includes(k)));
-      if (match) {
-        document.getElementById('ins-cat').value = match.cat;
-        document.getElementById('ins-activo').value = match.activo;
-        document.getElementById('ins-moa').value = match.code;
-      }
-      actualizarPreviewInsumo();
-    }
-
-    function actualizarPreviewInsumo() {
-      const cat = document.getElementById('ins-cat').value;
-      const activo = document.getElementById('ins-activo').value.trim();
-      const code = document.getElementById('ins-moa').value.trim();
-      const txt = document.getElementById('ins-nombre').value.toLowerCase();
-      const warn = MOA_CATALOG.some(m => m.warnPolinizador && m.keys.some(k => txt.includes(k)));
-      document.getElementById('ins-preview').innerHTML =
-        `Clasificación: <strong>${code || cat}</strong> • Principio activo: <strong>${activo || 'Por definir'}</strong>` +
-        (warn ? ' • ⚠️ Evitar en floración activa (protección de polinizadores).' : '');
-    }
-
-    function agregarLote() {
-      const nombre = document.getElementById('lote-nombre').value.trim();
-      if (!nombre) return alert('Indica el nombre del lote');
-      db.lotes.push({
-        id: 'L' + Date.now(), nombre,
-        cultivo: document.getElementById('lote-cultivo').value.trim(),
-        area: document.getElementById('lote-area').value.trim(),
-        fecha: document.getElementById('lote-fecha').value || new Date().toISOString().slice(0,10)
-      });
-      ['lote-nombre','lote-cultivo','lote-area'].forEach(id => document.getElementById(id).value = '');
+    function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+    function editarFinca(){ const n = prompt('Nombre de la finca:', db.finca); if(n&&n.trim()){db.finca=n.trim();save();} }
+    function cambiarTasa(v){ const n=parseFloat(v); if(n>0){db.tasa=n;save();} }
+    function cargarEjemplo(){
+      if(db.lotes.length) return;
+      db.lotes=[{id:'L1',nombre:'Tomate Magnate Lote 1',area:'10,000 plantas',fecha:hoy()}];
+      db.socios=[{id:'S1',nombre:'Socio 1',pct:50},{id:'S2',nombre:'Socio 2',pct:50}];
       save();
     }
-
-    function agregarInsumo() {
-      const nombre = document.getElementById('ins-nombre').value.trim();
-      const cant = parseFloat(document.getElementById('ins-cant').value) || 0;
-      if (!nombre) return alert('Indica el insumo');
-      const cat = document.getElementById('ins-cat').value;
-      const activo = document.getElementById('ins-activo').value.trim() || 'No especificado';
-      const rawCode = document.getElementById('ins-moa').value.trim().toUpperCase() || cat;
-      const grupoLabel = rawCode.includes('IRAC') || rawCode.includes('FRAC') || rawCode.includes('HRAC')
-        ? rawCode
-        : (cat === 'IRAC' || cat === 'FRAC' || cat === 'HRAC' ? `${cat} ${rawCode}` : rawCode);
-
-      db.almacen.push({
-        id: 'I' + Date.now(),
-        nombre, cat, activo,
-        grupo: grupoLabel,
-        cant,
-        unidad: document.getElementById('ins-unidad').value.trim() || 'und'
-      });
-      ['ins-nombre','ins-activo','ins-moa','ins-cant','ins-unidad'].forEach(id => document.getElementById(id).value = '');
-      document.getElementById('ins-preview').innerHTML = '';
-      save();
+    function autoDetect(){
+      const q = (document.getElementById('i-nom').value||'').toLowerCase();
+      const r = RULES.find(x=>x.k.some(k=>q.includes(k)));
+      if(r){ i-cat.value=r.cat; i-act.value=r.act; i-grp.value=r.grp; }
+    }
+    function calcVenta(){
+      const u=v-und.value, c=parseFloat(v-cant.value)||0, p=parseFloat(v-pre.value)||0;
+      const kg = u==='kg'?c:c*24;
+      v-res-u.textContent = `${kg.toFixed(1)} kg`; v-res-m.textContent = fmt(c*p);
+    }
+    function saveLote(){ if(!l-nom.value.trim())return; db.lotes.push({id:'L'+Date.now(),nombre:l-nom.value.trim(),area:l-area.value.trim(),fecha:l-fec.value||hoy()}); l-nom.value=l-area.value=''; closeModal('m-lote'); save(); }
+    function saveVenta(){
+      const c=parseFloat(v-cant.value)||0, p=parseFloat(v-pre.value)||0, usd=c*p; if(usd<=0)return;
+      const fac=v-fac.value||'FAC'; db.caja.push({id:'M'+Date.now(),kind:'venta',loteId:v-lote.value,desc:`${fac} - ${v-cli.value||'Cliente'} (${v-est.value})`,usd,fecha:v-fec.value||hoy()});
+      v-cant.value=v-pre.value=v-cli.value=''; closeModal('m-venta'); save();
+    }
+    function saveInsumo(){
+      const nom=i-nom.value.trim(), cant=parseFloat(i-cant.value)||0, pre=parseFloat(i-pre.value)||0, usd=cant*pre;
+      if(!nom||cant<=0)return;
+      const cat=i-cat.value, grp=(i-grp.value||cat).toUpperCase(), act=i-act.value||'No especificado', und=i-und.value;
+      const ex=db.almacen.find(x=>x.nombre.toLowerCase()===nom.toLowerCase()&&x.grupo===grp&&x.unidad===und);
+      if(ex){ ex.cant+=cant; ex.valor=(ex.valor||0)+usd; } else db.almacen.push({id:'I'+Date.now(),nombre:nom,cat,grupo:grp,activo:act,cant,unidad:und,valor:usd});
+      if(usd>0) db.caja.push({id:'M'+Date.now(),kind:'insumo',loteId:i-lote.value,desc:`Compra ${nom} (${cant} ${und}) • ${i-origen.value}`,usd,fecha:i-fec.value||hoy()});
+      i-nom.value=i-act.value=i-grp.value=i-pre.value=i-prov.value=''; closeModal('m-insumo'); save();
+    }
+    function saveGasto(){
+      const usd=parseFloat(g-usd.value)||0; if(usd<=0)return;
+      db.caja.push({id:'M'+Date.now(),kind:'gasto',loteId:g-lote.value,desc:`[${g-cat.value}] ${g-desc.value||'Gasto'} • ${g-origen.value}`,usd,fecha:g-fec.value||hoy()});
+      g-desc.value=g-usd.value=g-prov.value=''; closeModal('m-gasto'); save();
+    }
+    function saveTrato(){
+      const ins=db.almacen.find(x=>x.id===t-ins.value); if(!ins)return;
+      const c=parseFloat(t-cant.value)||0; if(c>0) ins.cant=Math.max(0,ins.cant-c);
+      const prev=[...db.tratos].reverse().find(x=>x.loteId===t-lote.value&&x.grupo===ins.grupo);
+      if(prev) alert(`⚠️ Rotación: ya aplicaste ${ins.grupo} en este lote.`);
+      db.tratos.push({id:'T'+Date.now(),loteId:t-lote.value,nombre:ins.nombre,grupo:ins.grupo,cant:c,unidad:ins.unidad,nota:t-nota.value,fecha:t-fec.value||hoy()});
+      t-cant.value=t-nota.value=''; closeModal('m-trato'); save();
+    }
+    function saveCosecha(){ const kg=parseFloat(c-kg-in.value)||0; if(kg<=0)return; db.cosechas.push({id:'C'+Date.now(),loteId:c-lote.value,kg,merma:parseFloat(c-mer-in.value)||0,fecha:c-fec.value||hoy()}); c-kg-in.value=''; closeModal('m-cosecha'); save(); }
+    function saveObrero(){ if(!o-nom.value.trim())return; db.obreros.push({id:'O'+Date.now(),nombre:o-nom.value.trim()}); o-nom.value=''; closeModal('m-obrero'); save(); }
+    function saveJornal(){ const u=parseFloat(j-usd.value)||0; if(!j-obr.value||u<=0)return; db.jornales.push({id:'J'+Date.now(),obrId:j-obr.value,loteId:j-lote.value,usd:u,fecha:j-fec.value||hoy()}); j-usd.value=''; closeModal('m-jornal'); save(); }
+    function saveAdelanto(){ const u=parseFloat(ad-usd.value)||0; if(!ad-obr.value||u<=0)return; db.adelantos.push({id:'AD'+Date.now(),obrId:ad-obr.value,usd:u,fecha:hoy()}); ad-usd.value=''; closeModal('m-adelanto'); save(); }
+    function saveSocio(){ if(!s-nom.value.trim())return; db.socios.push({id:'S'+Date.now(),nombre:s-nom.value.trim(),pct:parseFloat(s-pct.value)||0}); s-nom.value=s-pct.value=''; closeModal('m-socio'); save(); }
+    function saveAporte(){
+      const s=db.socios.find(x=>x.id===ap-soc.value), u=parseFloat(ap-usd.value)||0; if(!s||u<=0)return;
+      const det=ap-det.value||'Capital';
+      db.aportes.push({id:'AP'+Date.now(),socioId:s.id,socio:s.nombre,loteId:ap-lote.value,usd:u,det,fecha:hoy()});
+      db.caja.push({id:'M'+Date.now(),kind:'aporte',loteId:ap-lote.value,desc:`Aporte ${s.nombre}: ${det}`,usd:u,fecha:hoy()});
+      ap-usd.value=ap-det.value=''; closeModal('m-aporte'); save();
+    }
+    function delItem(col,id){ db[col]=db[col].filter(x=>x.id!==id); save(); }
+    function setCajaFilter(f,el){ cajaFilter=f; document.querySelectorAll('#v-caja .chip').forEach(c=>c.classList.toggle('active',c===el)); render(); }
+    function toggleAgrupar(){ agruparAlm=!agruparAlm; render(); }
+    function exportarJSON(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'})); a.download='agrocontrol.json'; a.click(); }
+    async function syncBCV(msg){
+      if(!navigator.onLine){ if(msg)alert('Sin conexión: se conserva la tasa guardada.'); return; }
+      try{ const r=await fetch('https://ve.dolarapi.com/v1/dolares/oficial'); const d=await r.json(); const t=Number(d?.promedio||d?.venta); if(t>1){db.tasa=Number(t.toFixed(2));save();if(msg)alert('BCV: Bs. '+db.tasa);} }catch(_){}
+    }
+    function compartirWhatsApp(){
+      const txt = `*${db.finca}* (${filtro-lote.value==='ALL'?'Todos':loteNom(filtro-lote.value)})\nIngresos: ${r-ing.textContent}\nCompras insumos: ${r-ins.textContent}\nGastos/Maq: ${r-maq.textContent}\nJornales: ${r-jor.textContent}\nUtilidad Neta: ${r-net.textContent} (${r-net-bs.textContent})\nCosecha: ${r-cos.textContent}\nAlmacén: ${r-alm.textContent}`;
+      window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
     }
 
-    function verificarRotacionLote() {
-      const loteId = document.getElementById('trato-lote').value;
-      const insId = document.getElementById('trato-insumo').value;
-      const box = document.getElementById('alerta-rotacion');
-      const ins = db.almacen.find(x => x.id === insId);
-      if (!ins || !['IRAC','FRAC','HRAC'].includes(ins.cat)) {
-        box.style.display = 'none';
-        return;
-      }
-      const prev = [...db.tratos].reverse().find(t => t.loteId === loteId && t.cat === ins.cat);
-      if (prev && prev.grupo === ins.grupo) {
-        box.style.display = 'block';
-        box.innerHTML = `⚠️ <strong>Rotación ${ins.cat}:</strong> la última aplicación en este lote ya usó <strong>${prev.grupo}</strong> (${prev.insumoNombre}). Alterna modo de acción para evitar resistencia.`;
-      } else {
-        box.style.display = 'none';
-      }
+    function fillSelects(){
+      const f=filtro-lote.value;
+      filtro-lote.innerHTML='<option value="ALL">Todos</option>'+db.lotes.map(l=>`<option value="${l.id}">${l.nombre}</option>`).join('');
+      if([...filtro-lote.options].some(o=>o.value===f)) filtro-lote.value=f;
+      const opts='<option value="GENERAL">General</option>'+db.lotes.map(l=>`<option value="${l.id}">${l.nombre}</option>`).join('');
+      ['v-lote','i-lote','g-lote','t-lote','c-lote','j-lote','ap-lote'].forEach(id=>document.getElementById(id).innerHTML=opts);
+      t-ins.innerHTML=db.almacen.map(i=>`<option value="${i.id}">${i.nombre} [${i.grupo}] (${i.cant} ${i.unidad})</option>`).join('');
+      const ob=db.obreros.map(o=>`<option value="${o.id}">${o.nombre}</option>`).join('');
+      j-obr.innerHTML=ad-obr.innerHTML=ob;
+      ap-soc.innerHTML=db.socios.map(s=>`<option value="${s.id}">${s.nombre} (${s.pct}%)</option>`).join('');
     }
 
-    function agregarTrato() {
-      const loteId = document.getElementById('trato-lote').value;
-      const insId = document.getElementById('trato-insumo').value;
-      const dosis = parseFloat(document.getElementById('trato-dosis').value) || 0;
-      const ins = db.almacen.find(x => x.id === insId);
-      if (!ins) return alert('Selecciona un insumo del almacén');
-      if (dosis > 0) ins.cant = Math.max(0, Number((ins.cant - dosis).toFixed(2)));
+    function render(){
+      net-pill.textContent = navigator.onLine ? 'Online' : 'Offline';
+      finca-nombre.textContent = db.finca;
+      tasa-input.value = db.tasa;
+      fillSelects();
+      const f=filtro-lote.value, m=x=>f==='ALL'||x.loteId===f;
+      const ing=db.caja.filter(x=>x.kind==='venta'&&m(x)).reduce((s,x)=>s+x.usd,0);
+      const apo=db.aportes.filter(m).reduce((s,x)=>s+x.usd,0);
+      const ins=db.caja.filter(x=>x.kind==='insumo'&&m(x)).reduce((s,x)=>s+x.usd,0);
+      const maq=db.caja.filter(x=>x.kind==='gasto'&&m(x)).reduce((s,x)=>s+x.usd,0);
+      const jor=db.jornales.filter(m).reduce((s,x)=>s+x.usd,0);
+      const gas=ins+maq+jor, net=ing-gas;
+      const almVal=db.almacen.reduce((s,x)=>s+(x.valor||0),0);
+      const kgNet=db.cosechas.filter(m).reduce((s,x)=>s+Math.max(0,x.kg-(x.merma||0)),0);
+      const merKg=db.cosechas.filter(m).reduce((s,x)=>s+(x.merma||0),0);
 
-      db.tratos.push({
-        id: 'T' + Date.now(),
-        loteId,
-        insumoNombre: ins.nombre,
-        cat: ins.cat,
-        grupo: ins.grupo,
-        activo: ins.activo,
-        dosis,
-        unidad: ins.unidad,
-        nota: document.getElementById('trato-nota').value.trim(),
-        fecha: document.getElementById('trato-fecha').value || new Date().toISOString().slice(0,10)
-      });
-      ['trato-dosis','trato-nota'].forEach(id => document.getElementById(id).value = '');
-      save();
+      k-ing.textContent=fmt(ing); k-ing-bs.textContent=fmtBs(ing);
+      k-gas.textContent=fmt(gas); k-gas-bs.textContent=fmtBs(gas);
+      k-alm.textContent=fmt(almVal); k-alm-cnt.textContent=`${db.almacen.length} insumos`;
+      k-net.textContent=fmt(net); k-net-bs.textContent=fmtBs(net);
+      k-lotes-title.textContent=`Lotes Activos (${db.lotes.length})`;
+      inicio-lotes.innerHTML=db.lotes.length?db.lotes.map(l=>`<div class="row"><strong>${l.nombre}</strong><span>${l.area||''}</span></div>`).join(''):'<div class="empty">Crea tu primer lote en la pestaña Lotes.</div>';
+
+      lotes-count.textContent=`Lotes y Cultivos (${db.lotes.length})`;
+      lista-lotes.innerHTML=db.lotes.length?db.lotes.map(l=>`<div class="row"><div><strong>${l.nombre}</strong><div style="font-size:0.8rem;color:var(--muted);">${l.area||'Sin área'} • ${l.fecha}</div></div><button class="btn-del" onclick="delItem('lotes','${l.id}')">✕</button></div>`).join(''):'<div class="empty">Sin lotes registrados</div>';
+
+      const cats=['Todas','Insecticida','Fungicida','Herbicida','Fertilizante','Bioestimulante'];
+      alm-chips.innerHTML=cats.map(c=>`<button class="chip ${almFilter===c?'active':''}" onclick="almFilter='${c}';render();">${c}</button>`).join('');
+      let alm=db.almacen.filter(x=>almFilter==='Todas'||x.cat===almFilter);
+      if(!alm.length) lista-almacen.innerHTML='<div class="empty">Sin insumos aquí</div>';
+      else if(agruparAlm){
+        const grp={}; alm.forEach(x=>{(grp[x.grupo]=grp[x.grupo]||[]).push(x);});
+        lista-almacen.innerHTML=Object.entries(grp).map(([g,arr])=>`<div class="card"><strong>${g}</strong>${arr.map(x=>`<div class="row"><div><strong>${x.nombre}</strong><div style="font-size:0.8rem;color:var(--muted);">${x.activo} • ${x.cant} ${x.unidad}</div></div><button class="btn-del" onclick="delItem('almacen','${x.id}')">✕</button></div>`).join('')}</div>`).join('');
+      } else lista-almacen.innerHTML=alm.map(x=>`<div class="row"><div><strong>${x.nombre}</strong> <span class="pill" style="background:var(--soft);color:var(--green-dark);">${x.grupo}</span><div style="font-size:0.8rem;color:var(--muted);">${x.cat} • ${x.activo} • ${x.cant} ${x.unidad}</div></div><button class="btn-del" onclick="delItem('almacen','${x.id}')">✕</button></div>`).join('');
+
+      tratos-count.textContent=`Aplicaciones (${db.tratos.length})`;
+      lista-tratos.innerHTML=db.tratos.filter(m).length?db.tratos.filter(m).map(t=>`<div class="row"><div><strong>${t.nombre} [${t.grupo}]</strong><div style="font-size:0.8rem;color:var(--muted);">${loteNom(t.loteId)} • -${t.cant} ${t.unidad} • ${t.fecha}</div></div><button class="btn-del" onclick="delItem('tratos','${t.id}')">✕</button></div>`).join(''):'<div class="empty">Sin tratamientos registrados</div>';
+
+      c-cestas.textContent=(kgNet/24).toFixed(1); c-kg.textContent=kgNet.toFixed(1); c-merma.textContent=merKg.toFixed(1);
+      cos-count.textContent=`Registros de Cosecha (${db.cosechas.filter(m).length})`;
+      lista-cosecha.innerHTML=db.cosechas.filter(m).length?db.cosechas.filter(m).map(c=>`<div class="row"><div><strong>${loteNom(c.loteId)}: ${c.kg} kg</strong><div style="font-size:0.8rem;color:var(--muted);">Merma: ${c.merma} kg • ${c.fecha}</div></div><button class="btn-del" onclick="delItem('cosechas','${c.id}')">✕</button></div>`).join(''):'<div class="empty">Sin cosechas registradas</div>';
+
+      const cList=db.caja.filter(x=>m(x)&&(cajaFilter==='ALL'||x.kind===cajaFilter));
+      lista-caja.innerHTML=cList.length?cList.map(x=>`<div class="row"><div><strong>${x.desc}</strong><div style="font-size:0.8rem;color:var(--muted);">${loteNom(x.loteId)} • ${x.fecha}</div></div><strong>${x.kind==='venta'||x.kind==='aporte'?'+':'-'}${fmt(x.usd)}</strong></div>`).join(''):'<div class="empty">Sin movimientos</div>';
+
+      const adel=db.adelantos.reduce((s,x)=>s+x.usd,0);
+      j-ganado.textContent=fmt(jor); j-adel.textContent=fmt(adel); j-neto.textContent=fmt(Math.max(0,jor-adel));
+      lista-obreros.innerHTML=db.obreros.length?db.obreros.map(o=>{
+        const g=db.jornales.filter(x=>x.obrId===o.id).reduce((s,x)=>s+x.usd,0);
+        const a=db.adelantos.filter(x=>x.obrId===o.id).reduce((s,x)=>s+x.usd,0);
+        return `<div class="row"><strong>${o.nombre}</strong><span>Ganado ${fmt(g)} • Adelanto ${fmt(a)} • Neto <strong>${fmt(g-a)}</strong></span></div>`;
+      }).join(''):'<div class="empty">Sin obreros registrados</div>';
+
+      lista-socios.innerHTML=db.socios.length?db.socios.map(s=>{
+        const ap=db.aportes.filter(x=>x.socioId===s.id&&m(x)).reduce((sum,x)=>sum+x.usd,0);
+        const ut=net*(s.pct/100);
+        return `<div class="row"><div><strong>${s.nombre} (${s.pct}%)</strong><div style="font-size:0.8rem;color:var(--muted);">Aportes: ${fmt(ap)} • Utilidad: ${fmt(ut)}</div></div><strong>${fmt(ap+ut)}</strong></div>`;
+      }).join(''):'<div class="empty">Sin socios registrados</div>';
+      lista-aportes.innerHTML=db.aportes.filter(m).length?db.aportes.filter(m).map(a=>`<div class="row"><div><strong>${a.socio}</strong> • ${a.det}<div style="font-size:0.8rem;color:var(--muted);">${loteNom(a.loteId)} • ${a.fecha}</div></div><strong>${fmt(a.usd)}</strong></div>`).join(''):'<div class="empty">Sin aportes</div>';
+
+      rep-titulo.textContent=`Resumen ${db.finca}`;
+      rep-sub.textContent=`Lote: ${f==='ALL'?'Todos':loteNom(f)} • Tasa: Bs. ${db.tasa.toFixed(2)}/$`;
+      r-ing.textContent=fmt(ing); r-apo.textContent=fmt(apo); r-ins.textContent='-'+fmt(ins); r-maq.textContent='-'+fmt(maq); r-jor.textContent='-'+fmt(jor);
+      r-net.textContent=fmt(net); r-net-bs.textContent=fmtBs(net);
+      r-cos.textContent=`${(kgNet/24).toFixed(1)} cestas (${kgNet.toFixed(1)} kg)`; r-mer.textContent=`${merKg.toFixed(1)} kg`; r-alm.textContent=fmt(almVal);
     }
 
-    function agregarCosecha() {
-      const cant = parseFloat(document.getElementById('cos-cant').value) || 0;
-      if (cant <= 0) return alert('Indica la cantidad cosechada');
-      db.cosechas.push({
-        id: 'C' + Date.now(),
-        loteId: document.getElementById('cos-lote').value,
-        cant,
-        merma: parseFloat(document.getElementById('cos-merma').value) || 0,
-        fecha: document.getElementById('cos-fecha').value || new Date().toISOString().slice(0,10)
-      });
-      ['cos-cant','cos-merma'].forEach(id => document.getElementById(id).value = '');
-      save();
-    }
-
-    function agregarCaja() {
-      const concepto = document.getElementById('caja-concepto').value.trim();
-      const usd = parseFloat(document.getElementById('caja-usd').value) || 0;
-      if (!concepto || usd <= 0) return alert('Completa concepto y monto');
-      db.caja.push({
-        id: 'M' + Date.now(),
-        tipo: document.getElementById('caja-tipo').value,
-        loteId: document.getElementById('caja-lote').value,
-        concepto, usd
-      });
-      ['caja-concepto','caja-usd'].forEach(id => document.getElementById(id).value = '');
-      save();
-    }
-
-    function agregarJornal() {
-      const nombre = document.getElementById('jor-nombre').value.trim();
-      const monto = parseFloat(document.getElementById('jor-monto').value) || 0;
-      if (!nombre || monto <= 0) return alert('Completa trabajador y monto');
-      db.jornales.push({
-        id: 'J' + Date.now(), nombre,
-        loteId: document.getElementById('jor-lote').value,
-        monto, fecha: document.getElementById('jor-fecha').value || new Date().toISOString().slice(0,10)
-      });
-      ['jor-nombre','jor-monto'].forEach(id => document.getElementById(id).value = '');
-      save();
-    }
-
-    function agregarSocio() {
-      const nombre = document.getElementById('soc-nombre').value.trim();
-      const pct = parseFloat(document.getElementById('soc-pct').value) || 0;
-      if (!nombre) return alert('Indica el nombre del socio');
-      db.socios.push({ id: 'S' + Date.now(), nombre, pct });
-      ['soc-nombre','soc-pct'].forEach(id => document.getElementById(id).value = '');
-      save();
-    }
-
-    function borrar(col, id) { db[col] = db[col].filter(x => x.id !== id); save(); }
-
-    function exportarRespaldo() {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'agrocontrol-respaldo.json';
-      a.click();
-    }
-
-    function importarRespaldo(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try { db = { ...defaultState(), ...JSON.parse(reader.result) }; save(); alert('Respaldo importado.'); }
-        catch { alert('JSON inválido.'); }
-      };
-      reader.readAsText(file);
-    }
-
-    function limpiarTodo() {
-      if (confirm('¿Vaciar todos los registros?')) {
-        const { tasa, bcvActualizado, bcvFuente } = db;
-        db = { ...defaultState(), tasa, bcvActualizado, bcvFuente };
-        save();
-      }
-    }
-
-    function pintarGrupos(elId, items, vacio) {
-      const el = document.getElementById(elId);
-      if (!items.length) { el.innerHTML = `<div class="empty">${vacio}</div>`; return; }
-      const mapa = {};
-      items.forEach(i => {
-        const g = i.grupo || 'Sin grupo';
-        if (!mapa[g]) mapa[g] = [];
-        mapa[g].push(i);
-      });
-      el.innerHTML = Object.entries(mapa).map(([grupo, arr]) => `
-        <div class="group-block">
-          <div class="group-title">${grupo} (${arr.length})</div>
-          ${arr.map(i => `
-            <div class="list-item">
-              <div>
-                <div class="item-title">${i.nombre}</div>
-                <div class="item-sub">Activo: ${i.activo} • Stock: ${i.cant} ${i.unidad}</div>
-              </div>
-              <button class="btn-del" onclick="borrar('almacen','${i.id}')">✕</button>
-            </div>
-          `).join('')}
-        </div>
-      `).join('');
-    }
-
-    function renderSelects() {
-      const filtro = document.getElementById('filtro-lote');
-      const actual = filtro.value;
-      filtro.innerHTML = '<option value="ALL">Todos</option>' +
-        db.lotes.map(l => `<option value="${l.id}">${l.nombre}</option>`).join('');
-      if ([...filtro.options].some(o => o.value === actual)) filtro.value = actual;
-
-      const opts = '<option value="GENERAL">General</option>' +
-        db.lotes.map(l => `<option value="${l.id}">${l.nombre}</option>`).join('');
-      ['trato-lote','cos-lote','caja-lote','jor-lote'].forEach(id => {
-        document.getElementById(id).innerHTML = opts;
-      });
-
-      const insSel = document.getElementById('trato-insumo');
-      insSel.innerHTML = '<option value="">-- Seleccionar insumo --</option>' +
-        db.almacen.map(i => `<option value="${i.id}">${i.nombre} [${i.grupo}] (${i.cant} ${i.unidad})</option>`).join('');
-    }
-
-    function renderTodo() {
-      actualizarEstadoRed();
-      document.getElementById('nombre-finca').textContent = db.finca;
-      document.getElementById('tasa-usd').value = db.tasa;
-      document.getElementById('bcv-status').textContent = db.bcvActualizado
-        ? `Fuente: ${db.bcvFuente} • Última sync: ${db.bcvActualizado}`
-        : 'Sin datos de ejemplo • Auto-sync BCV al conectar';
-      renderSelects();
-
-      const f = document.getElementById('filtro-lote').value;
-      const matchLote = x => f === 'ALL' || x.loteId === f;
-
-      const ingresos = db.caja.filter(x => x.tipo === 'ingreso' && matchLote(x)).reduce((s, x) => s + x.usd, 0);
-      const gastosCaja = db.caja.filter(x => x.tipo === 'gasto' && matchLote(x)).reduce((s, x) => s + x.usd, 0);
-      const gastosJornales = db.jornales.filter(matchLote).reduce((s, x) => s + x.monto, 0);
-      const gastosTotales = gastosCaja + gastosJornales;
-      const neto = ingresos - gastosTotales;
-      const cosechaNeta = db.cosechas.filter(matchLote).reduce((s, c) => s + Math.max(0, c.cant - (c.merma || 0)), 0);
-
-      document.getElementById('label-ingresos').textContent = `INGRESOS (${f === 'ALL' ? 'TODOS' : loteNombre(f).toUpperCase()})`;
-      document.getElementById('kpi-ingresos-usd').textContent = fmtUsd(ingresos);
-      document.getElementById('kpi-ingresos-bs').textContent = fmtBs(ingresos);
-      document.getElementById('kpi-gastos-usd').textContent = fmtUsd(gastosTotales);
-      document.getElementById('kpi-gastos-bs').textContent = fmtBs(gastosTotales);
-
-      document.getElementById('res-lotes').textContent = db.lotes.length;
-      document.getElementById('res-almacen').textContent = db.almacen.length;
-      document.getElementById('res-jornales').textContent = db.jornales.length;
-      document.getElementById('res-socios').textContent = db.socios.length;
-
-      document.getElementById('rep-ing').textContent = fmtUsd(ingresos);
-      document.getElementById('rep-gas').textContent = fmtUsd(gastosTotales);
-      document.getElementById('rep-cos').textContent = cosechaNeta.toFixed(2);
-      document.getElementById('rep-neto').textContent = fmtUsd(neto);
-      document.getElementById('rep-neto-bs').textContent = fmtBs(neto);
-
-      pintarGrupos('grupo-irac', db.almacen.filter(i => i.cat === 'IRAC'), 'Sin insecticidas/acaricidas IRAC.');
-      pintarGrupos('grupo-frac', db.almacen.filter(i => i.cat === 'FRAC'), 'Sin fungicidas FRAC.');
-      pintarGrupos('grupo-hrac', db.almacen.filter(i => i.cat === 'HRAC'), 'Sin herbicidas HRAC.');
-      pintarGrupos('grupo-nutricion', db.almacen.filter(i => ['EDAFICO','HIDROSOLUBLE','BIO'].includes(i.cat)), 'Sin abonos edáficos, hidrosolubles ni bioestimulantes.');
-
-      const paint = (id, arr, tpl, emptyMsg) => {
-        const el = document.getElementById(id);
-        el.innerHTML = arr.length ? arr.map(tpl).join('') : `<div class="empty">${emptyMsg}</div>`;
-      };
-
-      paint('lista-lotes', db.lotes, l => `
-        <div class="list-item"><div><div class="item-title">${l.nombre}</div><div class="item-sub">${l.cultivo || 'Cultivo'} • ${l.area || 'Sin área'} • ${l.fecha}</div></div>
-        <button class="btn-del" onclick="borrar('lotes','${l.id}')">✕</button></div>`, 'Sin lotes registrados.');
-
-      paint('lista-tratos', db.tratos.filter(matchLote), t => `
-        <div class="list-item"><div><div class="item-title">${t.insumoNombre} [${t.grupo}] (${loteNombre(t.loteId)})</div><div class="item-sub">Activo: ${t.activo} • -${t.dosis} ${t.unidad} • ${t.nota || ''} • ${t.fecha}</div></div>
-        <button class="btn-del" onclick="borrar('tratos','${t.id}')">✕</button></div>`, 'Sin tratos registrados.');
-
-      paint('lista-cosecha', db.cosechas.filter(matchLote), c => `
-        <div class="list-item"><div><div class="item-title">${loteNombre(c.loteId)}: ${c.cant}</div><div class="item-sub">Merma: ${c.merma} • Neto: ${Math.max(0, c.cant - c.merma).toFixed(2)} • ${c.fecha}</div></div>
-        <button class="btn-del" onclick="borrar('cosechas','${c.id}')">✕</button></div>`, 'Sin cosechas registradas.');
-
-      paint('lista-caja', db.caja.filter(matchLote), m => `
-        <div class="list-item"><div><div class="item-title">${m.tipo === 'ingreso' ? '➕' : '➖'} ${m.concepto} (${fmtUsd(m.usd)})</div><div class="item-sub">${loteNombre(m.loteId)} • ${fmtBs(m.usd)}</div></div>
-        <button class="btn-del" onclick="borrar('caja','${m.id}')">✕</button></div>`, 'Sin movimientos en caja.');
-
-      paint('lista-jornales', db.jornales.filter(matchLote), j => `
-        <div class="list-item"><div><div class="item-title">${j.nombre} (${fmtUsd(j.monto)})</div><div class="item-sub">${loteNombre(j.loteId)} • ${j.fecha}</div></div>
-        <button class="btn-del" onclick="borrar('jornales','${j.id}')">✕</button></div>`, 'Sin jornales registrados.');
-
-      paint('lista-socios', db.socios, s => `
-        <div class="list-item"><div><div class="item-title">${s.nombre} (${s.pct}%)</div><div class="item-sub">Estimado neto: ${fmtUsd(neto * (s.pct / 100))}</div></div>
-        <button class="btn-del" onclick="borrar('socios','${s.id}')">✕</button></div>`, 'Sin socios registrados.');
-
-      verificarRotacionLote();
-    }
-
-    window.addEventListener('online', () => sincronizarBCV(false));
-    window.addEventListener('offline', actualizarEstadoRed);
-
-    renderChipsNutricion();
-    renderTodo();
-    sincronizarBCV(false);
+    render(); syncBCV(false);
   </script>
 </body>
 </html>
