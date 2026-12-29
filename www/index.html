@@ -61,7 +61,7 @@
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .field { margin-bottom: 9px; }
     label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
-    input, select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.9rem; background: #fff; }
+    input, select, textarea { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.9rem; background: #fff; }
     .hint { font-size: 0.76rem; color: var(--muted); margin: -4px 0 9px; }
     .socio-box { display: none; background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 9px; }
     .socio-box.open { display: block; }
@@ -87,8 +87,8 @@
         </div>
       </div>
       <div class="hero-btns">
-        <input type="file" id="import-json" accept=".json,application/json" style="display:none" onchange="importarJSON(event)" />
-        <button class="btn-ghost" onclick="document.getElementById('import-json').click()">📥 Importar</button>
+        <input type="file" id="import-file" accept=".csv,.json,text/csv,application/json" style="display:none" onchange="importarArchivo(event)" />
+        <button class="btn-ghost" onclick="document.getElementById('import-file').click()">📥 CSV / JSON</button>
         <button class="btn-ghost" onclick="exportarJSON()">💾 Respaldo</button>
       </div>
     </div>
@@ -330,12 +330,23 @@
     <button class="btn btn-g" style="width:100%" onclick="closeModal('m-factura')">Listo</button>
   </div></div>
 
+  <!-- RESPALDO MANUAL (FALLBACK WEBVIEW SIN CAPACITOR) -->
+  <div class="modal-bg" id="m-respaldo"><div class="modal">
+    <div class="modal-head"><h3>Respaldo de Datos</h3><button class="btn-soft" onclick="closeModal('m-respaldo')">✕</button></div>
+    <p class="hint">Si tu APK bloqueó la descarga directa, copia este JSON y guárdalo como <strong>agrocontrol.json</strong> o pégalo en un chat/nota.</p>
+    <div class="field"><textarea id="respaldo-texto" rows="10" style="font-size:0.78rem;"></textarea></div>
+    <div class="actions-2" style="margin-bottom:0;">
+      <button class="btn btn-g" onclick="copiarRespaldoModal()">📋 Copiar JSON</button>
+      <button class="btn btn-n" onclick="compartirRespaldoTexto()">📤 Compartir</button>
+    </div>
+  </div></div>
+
   <script>
     (function () {
       const showErr = msg => { const b = document.getElementById('err-banner'); if (b) { b.style.display = 'block'; b.textContent = 'Error: ' + msg; } };
       window.addEventListener('error', e => showErr(e.message || 'error de script'));
 
-      const KEY = 'agrocontrol_v9';
+      const KEY = 'agrocontrol_v11';
       const $ = id => document.getElementById(id);
       const RULES = [
         { k:['actara','tiametoxam','imidacloprid','acetamiprid'], cat:'Insecticida', act:'Neonicotinoide', grp:'IRAC 4A' },
@@ -355,7 +366,7 @@
       };
 
       let db = empty();
-      try { db = normalize(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('agrocontrol_v8') || '{}')); } catch (_) {}
+      try { db = normalize(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('agrocontrol_v10') || localStorage.getItem('agrocontrol_v9') || localStorage.getItem('agrocontrol_v8') || '{}')); } catch (_) {}
 
       let almFilter = 'Todas', agruparAlm = false, cajaFilter = 'ALL';
       const hoy = () => new Date().toISOString().slice(0,10);
@@ -400,6 +411,182 @@
         arr('aportes').push({ id:'AP'+Date.now()+Math.random().toString(36).slice(2,5), socioId:s?.id||'', socio:nombre, loteId, det, usd, fecha:fec });
         return nombre;
       }
+
+      function parseCSV(text) {
+        const lines = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim());
+        if (lines.length < 2) return [];
+        const delim = [',', ';', '\t'].sort((a, b) => lines[0].split(b).length - lines[0].split(a).length)[0];
+        const splitLine = line => {
+          const out = []; let cur = '', q = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+            else if (ch === delim && !q) { out.push(cur.trim()); cur = ''; }
+            else cur += ch;
+          }
+          out.push(cur.trim());
+          return out;
+        };
+        const headers = splitLine(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
+        return lines.slice(1).map(line => {
+          const cols = splitLine(line);
+          const row = {};
+          headers.forEach((h, idx) => { if (h) row[h] = cols[idx] ?? ''; });
+          return row;
+        });
+      }
+
+      function applyTabularRows(rows) {
+        if (!rows.length) throw new Error('El CSV no tiene filas de datos.');
+        const keys = Object.keys(rows[0]);
+        let added = 0;
+        for (const r of rows) {
+          const nom = r.nombre || r.insumo || r.producto || r.descripcion || r.desc || '';
+          if (keys.some(k => ['pct', 'porcentaje', 'socio'].includes(k)) && (r.nombre || r.socio)) {
+            arr('socios').push({ id: 'S' + Date.now() + Math.random().toString(36).slice(2, 5), nombre: r.nombre || r.socio, pct: parseFloat(r.pct || r.porcentaje) || 0 });
+            added++;
+          } else if (keys.some(k => ['cantidad', 'cant', 'unidad', 'grupo', 'categoria', 'cat'].includes(k)) && nom) {
+            arr('almacen').push({
+              id: 'I' + Date.now() + Math.random().toString(36).slice(2, 5),
+              nombre: nom,
+              cat: r.categoria || r.cat || 'Fertilizante',
+              grupo: (r.grupo || r.categoria || 'GENERAL').toUpperCase(),
+              activo: r.activo || r.principioactivo || '',
+              cant: parseFloat(r.cantidad || r.cant) || 0,
+              unidad: r.unidad || 'Kg',
+              valor: parseFloat(r.valor || r.total || r.usd) || 0
+            });
+            added++;
+          } else if (keys.some(k => ['usd', 'monto', 'kind', 'tipo'].includes(k))) {
+            arr('caja').push({
+              id: 'M' + Date.now() + Math.random().toString(36).slice(2, 5),
+              kind: (r.kind || r.tipo || 'gasto').toLowerCase(),
+              loteId: r.loteid || 'GENERAL',
+              socio: r.socio || '',
+              desc: nom || 'Importado',
+              usd: parseFloat(r.usd || r.monto) || 0,
+              fecha: r.fecha || hoy()
+            });
+            added++;
+          } else if (nom) {
+            arr('lotes').push({
+              id: 'L' + Date.now() + Math.random().toString(36).slice(2, 5),
+              nombre: nom,
+              area: r.area || r.plantas || '',
+              fecha: r.fecha || r.trasplante || hoy()
+            });
+            added++;
+          }
+        }
+        return added;
+      }
+
+      window.importarArchivo = async ev => {
+        const file = ev?.target?.files?.[0];
+        if (!file) return;
+        const name = file.name.toLowerCase();
+        try {
+          if (name.endsWith('.csv') || file.type === 'text/csv') {
+            const rows = parseCSV(await file.text());
+            const n = applyTabularRows(rows);
+            persist();
+            alert(`CSV importado: ${n} registro(s).`);
+          } else if (name.endsWith('.json')) {
+            const raw = JSON.parse(await file.text());
+            if (!raw || typeof raw !== 'object') throw new Error('JSON inválido');
+            const merged = confirm('¿FUSIONAR con los datos actuales por ID?\n(Aceptar = Fusionar • Cancelar = Reemplazar todo)');
+            if (!merged) {
+              db = normalize(raw);
+            } else {
+              const inc = normalize(raw);
+              db.finca = inc.finca || db.finca;
+              db.tasa = inc.tasa || db.tasa;
+              db.factSeq = Math.max(Number(db.factSeq) || 1, Number(inc.factSeq) || 1);
+              for (const k of Object.keys(empty())) {
+                if (['finca', 'tasa', 'factSeq'].includes(k)) continue;
+                const map = new Map(arr(k).map(x => [x.id, x]));
+                inc[k].forEach(x => { if (x && x.id) map.set(x.id, x); else arr(k).push(x); });
+                db[k] = [...map.values()];
+              }
+            }
+            persist();
+            alert('Respaldo JSON importado correctamente.');
+          } else {
+            throw new Error('Selecciona un archivo .csv o .json');
+          }
+        } catch (err) {
+          alert('No se pudo importar: ' + (err?.message || 'archivo no válido'));
+        } finally {
+          ev.target.value = '';
+        }
+      };
+
+      window.exportarJSON = async () => {
+        const json = JSON.stringify(db, null, 2);
+        const filename = `agrocontrol-${hoy()}.json`;
+
+        // 1) Compartir archivo nativo si el WebView lo soporta
+        try {
+          const file = new File([json], filename, { type: 'application/json' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: 'Respaldo AgroControl' });
+            return;
+          }
+        } catch (err) {
+          if (err?.name === 'AbortError') return;
+        }
+
+        // 2) Descarga clásica en navegador de escritorio
+        let downloaded = false;
+        try {
+          const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          downloaded = !/android/i.test(navigator.userAgent || '');
+        } catch (_) {}
+
+        if (downloaded) return;
+
+        // 3) Fallback visible en WebView sin Capacitor
+        if ($('respaldo-texto') && $('m-respaldo')) {
+          $('respaldo-texto').value = json;
+          openModal('m-respaldo');
+          return;
+        }
+
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(json);
+            alert('Respaldo copiado al portapapeles.');
+          }
+        } catch (_) {}
+      };
+
+      window.copiarRespaldoModal = async () => {
+        const txt = $('respaldo-texto')?.value || '';
+        try {
+          await navigator.clipboard.writeText(txt);
+          alert('JSON copiado al portapapeles.');
+        } catch (_) {
+          $('respaldo-texto')?.select();
+          document.execCommand('copy');
+          alert('JSON seleccionado/copiado.');
+        }
+      };
+
+      window.compartirRespaldoTexto = async () => {
+        const txt = $('respaldo-texto')?.value || '';
+        if (!txt) return;
+        if (navigator.share) {
+          try { await navigator.share({ title: 'Respaldo AgroControl', text: txt }); return; } catch (_) {}
+        }
+        window.open('https://wa.me/?text=' + encodeURIComponent(txt.slice(0, 3500)), '_blank');
+      };
 
       window.ir = t => { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.t === t)); $('v-' + t)?.classList.add('active'); };
       window.openModal = id => {
@@ -487,36 +674,6 @@
       };
       window.delItem = (col, id) => { db[col] = arr(col).filter(x => x.id !== id); persist(); };
       window.setCajaFilter = (f, el) => { cajaFilter = f; document.querySelectorAll('#caja-chips .chip').forEach(c => c.classList.toggle('active', c === el)); render(); };
-      window.exportarJSON = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db,null,2)], { type:'application/json' })); a.download = 'agrocontrol.json'; a.click(); };
-      window.importarJSON = async ev => {
-        const file = ev?.target?.files?.[0];
-        if (!file) return;
-        try {
-          const raw = JSON.parse(await file.text());
-          if (!raw || typeof raw !== 'object') throw new Error('JSON inválido');
-          const merged = confirm('¿FUSIONAR con los datos actuales por ID?\n(Aceptar = Fusionar • Cancelar = Reemplazar todo)');
-          if (!merged) {
-            db = normalize(raw);
-          } else {
-            const inc = normalize(raw);
-            db.finca = inc.finca || db.finca;
-            db.tasa = inc.tasa || db.tasa;
-            db.factSeq = Math.max(Number(db.factSeq)||1, Number(inc.factSeq)||1);
-            for (const k of Object.keys(empty())) {
-              if (['finca','tasa','factSeq'].includes(k)) continue;
-              const map = new Map(arr(k).map(x => [x.id, x]));
-              inc[k].forEach(x => { if (x && x.id) map.set(x.id, x); else arr(k).push(x); });
-              db[k] = [...map.values()];
-            }
-          }
-          persist();
-          alert('Respaldo importado correctamente.');
-        } catch (err) {
-          alert('No se pudo importar: ' + (err?.message || 'archivo no válido'));
-        } finally {
-          ev.target.value = '';
-        }
-      };
       window.toggleAgrupar = () => { agruparAlm = !agruparAlm; render(); };
       window.syncBCV = async msg => {
         if (!navigator.onLine) { if (msg) alert('Sin conexión: se conserva la tasa guardada.'); return; }
