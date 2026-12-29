@@ -14,12 +14,13 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 92px; }
     .hero { background: linear-gradient(145deg, #259b43, #177330); color: #fff; padding: 16px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; box-shadow: var(--shadow); position: sticky; top: 0; z-index: 30; }
-    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,0.2); display: grid; place-items: center; font-size: 1.35rem; }
     .pill { background: rgba(255,255,255,0.22); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
     .pill-ddt { background: var(--green-light); color: var(--green-dark); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
-    .btn-ghost { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 8px 12px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+    .hero-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-ghost { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 8px 11px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
     .hero-bar { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .rate-box { background: rgba(0,0,0,0.18); border-radius: 12px; padding: 6px 10px; display: flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 700; }
     .rate-box input { width: 82px; border: none; border-radius: 8px; padding: 4px 6px; font-weight: 800; color: var(--text); }
@@ -62,6 +63,8 @@
     label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
     input, select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.9rem; background: #fff; }
     .hint { font-size: 0.76rem; color: var(--muted); margin: -4px 0 9px; }
+    .socio-box { display: none; background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 9px; }
+    .socio-box.open { display: block; }
     .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: flex; overflow-x: auto; padding: 6px 4px 10px; z-index: 40; }
     .nav button { flex: 1 0 68px; background: none; border: none; border-radius: 10px; padding: 5px 2px; color: var(--muted); font-size: 0.7rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
     .nav button.active { background: var(--green-light); color: var(--green-dark); }
@@ -83,7 +86,11 @@
           <div style="font-size:0.84rem;cursor:pointer;" onclick="editarFinca()"><span id="finca-nombre">Mi Finca</span> ✏️</div>
         </div>
       </div>
-      <button class="btn-ghost" onclick="exportarJSON()">💾 Respaldo</button>
+      <div class="hero-btns">
+        <input type="file" id="import-json" accept=".json,application/json" style="display:none" onchange="importarJSON(event)" />
+        <button class="btn-ghost" onclick="document.getElementById('import-json').click()">📥 Importar</button>
+        <button class="btn-ghost" onclick="exportarJSON()">💾 Respaldo</button>
+      </div>
     </div>
     <div class="hero-bar">
       <div class="rate-box">
@@ -268,7 +275,13 @@
     </div>
     <div class="grid-2"><div class="field"><label>Cantidad</label><input type="number" step="0.01" id="i-cant" value="1"/></div><div class="field"><label>Precio $/und</label><input type="number" step="0.01" id="i-pre"/></div></div>
     <div class="grid-2"><div class="field"><label>Proveedor</label><input id="i-prov"/></div><div class="field"><label>N° factura o nota</label><input id="i-fac"/></div></div>
-    <div class="field"><label>Pagado con</label><select id="i-origen"><option>Caja común</option><option>Aporte socio</option></select></div>
+    <div class="field"><label>Pagado con</label><select id="i-origen" onchange="toggleSocioBox('i')"><option>Caja común</option><option>Aporte socio</option></select></div>
+    <div class="socio-box" id="i-socio-box">
+      <div class="grid-2">
+        <div class="field" style="margin-bottom:0;"><label>Socio que aportó</label><select id="i-socio"></select></div>
+        <div class="field" style="margin-bottom:0;"><label>O escribe nombre</label><input id="i-socio-txt" placeholder="Ej. Dioalis Cordero"/></div>
+      </div>
+    </div>
     <button class="btn btn-a" style="width:100%" onclick="saveInsumo()">Guardar Compra (+Stock)</button>
   </div></div>
 
@@ -279,7 +292,13 @@
     <div class="field"><label>Categoría</label><select id="g-cat"><option>Maquinaria</option><option>Combustible</option><option>Flete / Transporte</option><option>Mantenimiento</option><option>Riego / Energía</option><option>Otro</option></select></div>
     <div class="field"><label>Descripción</label><input id="g-desc" placeholder="Ej. Alquiler tractor 2 horas"/></div>
     <div class="grid-2"><div class="field"><label>Monto ($)</label><input type="number" step="0.01" id="g-usd"/></div><div class="field"><label>Proveedor / Operador</label><input id="g-prov"/></div></div>
-    <div class="field"><label>Pagado con</label><select id="g-origen"><option>Caja común</option><option>Aporte socio</option></select></div>
+    <div class="field"><label>Pagado con</label><select id="g-origen" onchange="toggleSocioBox('g')"><option>Caja común</option><option>Aporte socio</option></select></div>
+    <div class="socio-box" id="g-socio-box">
+      <div class="grid-2">
+        <div class="field" style="margin-bottom:0;"><label>Socio que aportó</label><select id="g-socio"></select></div>
+        <div class="field" style="margin-bottom:0;"><label>O escribe nombre</label><input id="g-socio-txt" placeholder="Ej. Dioalis Cordero"/></div>
+      </div>
+    </div>
     <button class="btn btn-n" style="width:100%" onclick="saveGasto()">Guardar Gasto</button>
   </div></div>
 
@@ -316,7 +335,7 @@
       const showErr = msg => { const b = document.getElementById('err-banner'); if (b) { b.style.display = 'block'; b.textContent = 'Error: ' + msg; } };
       window.addEventListener('error', e => showErr(e.message || 'error de script'));
 
-      const KEY = 'agrocontrol_v8';
+      const KEY = 'agrocontrol_v9';
       const $ = id => document.getElementById(id);
       const RULES = [
         { k:['actara','tiametoxam','imidacloprid','acetamiprid'], cat:'Insecticida', act:'Neonicotinoide', grp:'IRAC 4A' },
@@ -336,7 +355,7 @@
       };
 
       let db = empty();
-      try { db = normalize(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
+      try { db = normalize(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('agrocontrol_v8') || '{}')); } catch (_) {}
 
       let almFilter = 'Todas', agruparAlm = false, cajaFilter = 'ALL';
       const hoy = () => new Date().toISOString().slice(0,10);
@@ -360,11 +379,35 @@
       };
       const persist = () => { db = normalize(db); try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {} render(); };
 
+      window.toggleSocioBox = pfx => {
+        const show = $(pfx + '-origen')?.value === 'Aporte socio';
+        $(pfx + '-socio-box')?.classList.toggle('open', show);
+      };
+      function resolveSocio(pfx) {
+        const txt = ($(pfx + '-socio-txt')?.value || '').trim();
+        const selId = $(pfx + '-socio')?.value || '';
+        if (txt) {
+          let s = arr('socios').find(x => String(x.nombre||'').toLowerCase() === txt.toLowerCase());
+          if (!s) { s = { id:'S'+Date.now()+Math.random().toString(36).slice(2,5), nombre:txt, pct:0 }; arr('socios').push(s); }
+          return s;
+        }
+        return arr('socios').find(x => x.id === selId) || null;
+      }
+      function registrarAporteSiAplica(pfx, loteId, usd, det, fec) {
+        if ($(pfx + '-origen')?.value !== 'Aporte socio' || usd <= 0) return null;
+        const s = resolveSocio(pfx);
+        const nombre = s ? s.nombre : 'Socio sin especificar';
+        arr('aportes').push({ id:'AP'+Date.now()+Math.random().toString(36).slice(2,5), socioId:s?.id||'', socio:nombre, loteId, det, usd, fecha:fec });
+        return nombre;
+      }
+
       window.ir = t => { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.t === t)); $('v-' + t)?.classList.add('active'); };
       window.openModal = id => {
         fillSelects();
         ['l-fec','v-fec','i-fec','g-fec','t-fec','c-fec','j-fec'].forEach(x => { if ($(x) && !$(x).value) $(x).value = hoy(); });
         if (id === 'm-venta') { $('v-fac').value = 'FAC-' + String(db.factSeq).padStart(4, '0'); calcVenta(); }
+        if (id === 'm-insumo') { if ($('i-socio-txt')) $('i-socio-txt').value = ''; toggleSocioBox('i'); }
+        if (id === 'm-gasto') { if ($('g-socio-txt')) $('g-socio-txt').value = ''; toggleSocioBox('g'); }
         $(id)?.classList.add('open');
       };
       window.closeModal = id => $(id)?.classList.remove('open');
@@ -393,19 +436,25 @@
       };
       window.saveInsumo = () => {
         const nom = $('i-nom').value.trim(), c = parseFloat($('i-cant').value) || 0, p = parseFloat($('i-pre').value) || 0, u = c * p; if (!nom || c <= 0) return;
-        const cat = $('i-cat').value, grp = ($('i-grp').value || cat).toUpperCase(), und = $('i-und').value, act = $('i-act').value || '', fec = $('i-fec').value || hoy();
+        const cat = $('i-cat').value, grp = ($('i-grp').value || cat).toUpperCase(), und = $('i-und').value, act = $('i-act').value || '', fec = $('i-fec').value || hoy(), loteId = $('i-lote').value;
         const ex = arr('almacen').find(x => String(x.nombre||'').toLowerCase() === nom.toLowerCase() && x.grupo === grp && x.unidad === und);
         if (ex) { ex.cant = (Number(ex.cant)||0) + c; ex.valor = (Number(ex.valor)||0) + u; }
         else arr('almacen').push({ id:'I'+Date.now(), nombre:nom, cat, grupo:grp, activo:act, cant:c, unidad:und, valor:u });
-        if (u > 0) arr('caja').push({ id:'M'+Date.now(), kind:'insumo', loteId:$('i-lote').value, desc:`Compra ${nom} (${c} ${und}) • ${$('i-origen').value}`, usd:u, fecha:fec });
-        $('i-nom').value=$('i-act').value=$('i-grp').value=$('i-pre').value=$('i-prov').value=$('i-fac').value=''; closeModal('m-insumo'); persist();
+        if (u > 0) {
+          const socioNom = registrarAporteSiAplica('i', loteId, u, `Compra ${nom} (${c} ${und})`, fec);
+          const origenLbl = socioNom ? `Aporte socio: ${socioNom}` : 'Caja común';
+          arr('caja').push({ id:'M'+Date.now(), kind:'insumo', loteId, socio:socioNom||'', desc:`Compra ${nom} (${c} ${und}) • ${origenLbl}`, usd:u, fecha:fec });
+        }
+        $('i-nom').value=$('i-act').value=$('i-grp').value=$('i-pre').value=$('i-prov').value=$('i-fac').value=$('i-socio-txt').value=''; closeModal('m-insumo'); persist();
       };
       window.saveGasto = () => {
         const u = parseFloat($('g-usd').value) || 0; if (u <= 0) return;
-        const fec = $('g-fec').value || hoy();
-        const desc = `[${$('g-cat').value}] ${$('g-desc').value||'Gasto'}${$('g-prov').value?' ('+$('g-prov').value+')':''} • ${$('g-origen').value}`;
-        arr('caja').push({ id:'M'+Date.now(), kind:'gasto', loteId:$('g-lote').value, desc, usd:u, fecha:fec });
-        $('g-desc').value=$('g-usd').value=$('g-prov').value=''; closeModal('m-gasto'); persist();
+        const fec = $('g-fec').value || hoy(), loteId = $('g-lote').value, descBase = $('g-desc').value || 'Gasto';
+        const socioNom = registrarAporteSiAplica('g', loteId, u, `[${$('g-cat').value}] ${descBase}`, fec);
+        const origenLbl = socioNom ? `Aporte socio: ${socioNom}` : 'Caja común';
+        const desc = `[${$('g-cat').value}] ${descBase}${$('g-prov').value?' ('+$('g-prov').value+')':''} • ${origenLbl}`;
+        arr('caja').push({ id:'M'+Date.now(), kind:'gasto', loteId, socio:socioNom||'', desc, usd:u, fecha:fec });
+        $('g-desc').value=$('g-usd').value=$('g-prov').value=$('g-socio-txt').value=''; closeModal('m-gasto'); persist();
       };
       window.saveTrato = () => {
         const ins = arr('almacen').find(x => x.id === $('t-ins').value); if (!ins) return;
@@ -433,12 +482,41 @@
         const s = arr('socios').find(x => x.id === $('ap-soc').value), u = parseFloat($('ap-usd').value) || 0; if (!s || u <= 0) return;
         const loteId = $('ap-lote').value || 'GENERAL', det = $('ap-det').value || 'Capital', fec = hoy();
         arr('aportes').push({ id:'AP'+Date.now(), socioId:s.id, socio:s.nombre, loteId, det, usd:u, fecha:fec });
-        arr('caja').push({ id:'M'+Date.now(), kind:'aporte', loteId, desc:`Aporte ${s.nombre}: ${det}`, usd:u, fecha:fec });
+        arr('caja').push({ id:'M'+Date.now(), kind:'aporte', loteId, socio:s.nombre, desc:`Aporte ${s.nombre}: ${det}`, usd:u, fecha:fec });
         $('ap-usd').value=$('ap-det').value=''; closeModal('m-aporte'); persist();
       };
       window.delItem = (col, id) => { db[col] = arr(col).filter(x => x.id !== id); persist(); };
       window.setCajaFilter = (f, el) => { cajaFilter = f; document.querySelectorAll('#caja-chips .chip').forEach(c => c.classList.toggle('active', c === el)); render(); };
       window.exportarJSON = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db,null,2)], { type:'application/json' })); a.download = 'agrocontrol.json'; a.click(); };
+      window.importarJSON = async ev => {
+        const file = ev?.target?.files?.[0];
+        if (!file) return;
+        try {
+          const raw = JSON.parse(await file.text());
+          if (!raw || typeof raw !== 'object') throw new Error('JSON inválido');
+          const merged = confirm('¿FUSIONAR con los datos actuales por ID?\n(Aceptar = Fusionar • Cancelar = Reemplazar todo)');
+          if (!merged) {
+            db = normalize(raw);
+          } else {
+            const inc = normalize(raw);
+            db.finca = inc.finca || db.finca;
+            db.tasa = inc.tasa || db.tasa;
+            db.factSeq = Math.max(Number(db.factSeq)||1, Number(inc.factSeq)||1);
+            for (const k of Object.keys(empty())) {
+              if (['finca','tasa','factSeq'].includes(k)) continue;
+              const map = new Map(arr(k).map(x => [x.id, x]));
+              inc[k].forEach(x => { if (x && x.id) map.set(x.id, x); else arr(k).push(x); });
+              db[k] = [...map.values()];
+            }
+          }
+          persist();
+          alert('Respaldo importado correctamente.');
+        } catch (err) {
+          alert('No se pudo importar: ' + (err?.message || 'archivo no válido'));
+        } finally {
+          ev.target.value = '';
+        }
+      };
       window.toggleAgrupar = () => { agruparAlm = !agruparAlm; render(); };
       window.syncBCV = async msg => {
         if (!navigator.onLine) { if (msg) alert('Sin conexión: se conserva la tasa guardada.'); return; }
@@ -460,7 +538,10 @@
         const ob = arr('obreros').map(o => `<option value="${o.id}">${o.nombre}</option>`).join('');
         if ($('j-obr')) $('j-obr').innerHTML = ob;
         if ($('ad-obr')) $('ad-obr').innerHTML = ob;
-        if ($('ap-soc')) $('ap-soc').innerHTML = arr('socios').map(s => `<option value="${s.id}">${s.nombre} (${s.pct}%)</option>`).join('');
+        const socOpts = arr('socios').map(s => `<option value="${s.id}">${s.nombre} (${s.pct}%)</option>`).join('');
+        if ($('ap-soc')) $('ap-soc').innerHTML = socOpts;
+        if ($('i-socio')) $('i-socio').innerHTML = socOpts || '<option value="">Sin socios cargados</option>';
+        if ($('g-socio')) $('g-socio').innerHTML = socOpts || '<option value="">Sin socios cargados</option>';
       }
 
       const renderLoteRow = l => {
@@ -517,7 +598,7 @@
           $('lista-cosecha').innerHTML = cosF.length ? cosF.map(c => `<div class="row"><div><strong>${loteNom(c.loteId)}: ${c.kg} kg</strong><div style="font-size:0.8rem;color:var(--muted);">Merma ${c.merma} kg${c.fecha ? ' • '+c.fecha : ''}</div></div><button class="btn-del" onclick="delItem('cosechas','${c.id}')">✕</button></div>`).join('') : '<div class="empty">Sin cosechas</div>';
 
           const cajaView = cajaF.filter(x => cajaFilter === 'ALL' || x.kind === cajaFilter);
-          $('lista-caja').innerHTML = cajaView.length ? cajaView.map(x => `<div class="row"><div><strong>${x.desc}</strong><div style="font-size:0.8rem;color:var(--muted);">${loteNom(x.loteId)}${x.fecha ? ' • '+x.fecha : ''}</div></div><div class="row-actions"><strong>${x.kind==='venta'||x.kind==='aporte'?'+':'-'}${fmt(x.usd)}</strong><button class="btn-del" onclick="delItem('caja','${x.id}')">✕</button></div></div>`).join('') : '<div class="empty">Sin movimientos</div>';
+          $('lista-caja').innerHTML = cajaView.length ? cajaView.map(x => `<div class="row"><div><strong>${x.desc}</strong><div style="font-size:0.8rem;color:var(--muted);">${loteNom(x.loteId)}${x.socio ? ' • Socio: '+x.socio : ''}${x.fecha ? ' • '+x.fecha : ''}</div></div><div class="row-actions"><strong>${x.kind==='venta'||x.kind==='aporte'?'+':'-'}${fmt(x.usd)}</strong><button class="btn-del" onclick="delItem('caja','${x.id}')">✕</button></div></div>`).join('') : '<div class="empty">Sin movimientos</div>';
 
           const adel = sum(arr('adelantos'));
           $('j-ganado').textContent = fmt(jor); $('j-adel').textContent = fmt(adel); $('j-neto').textContent = fmt(Math.max(0, jor - adel));
@@ -528,7 +609,7 @@
           }).join('') : '<div class="empty">Sin obreros</div>';
 
           $('lista-socios').innerHTML = arr('socios').length ? arr('socios').map(s => {
-            const ap = sum(arr('aportes').filter(x => x.socioId === s.id && m(x)));
+            const ap = sum(arr('aportes').filter(x => (x.socioId && x.socioId === s.id) || String(x.socio||'').toLowerCase() === String(s.nombre||'').toLowerCase()).filter(m));
             const ut = net * ((Number(s.pct)||0)/100);
             return `<div class="row"><div><strong>${s.nombre} (${s.pct}%)</strong><div style="font-size:0.8rem;color:var(--muted);">Aportes ${fmt(ap)} • Utilidad ${fmt(ut)}</div></div><div class="row-actions"><strong>${fmt(ap + ut)}</strong><button class="btn-del" onclick="delItem('socios','${s.id}')">✕</button></div></div>`;
           }).join('') : '<div class="empty">Sin socios</div>';
