@@ -179,7 +179,7 @@
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
         <strong style="font-size:0.82rem;color:var(--muted);">MOVIMIENTOS DE CAJA</strong>
-        <button class="btn-soft" onclick="exportarCajaPDF()">📄 Exportar PDF + Balance</button>
+        <button class="btn-soft" onclick="exportarCajaPDF()">📄 Balance Caja</button>
       </div>
       <div id="lista-caja"></div>
     </section>
@@ -223,7 +223,7 @@
         <div class="line"><span>Almacén</span><strong id="r-alm">$0.00</strong></div>
         <div class="actions-2" style="margin-top:14px;margin-bottom:0;">
           <button class="btn-soft" style="padding:12px;" onclick="compartirWhatsApp()">📱 Compartir WhatsApp</button>
-          <button class="btn btn-g" onclick="exportarCajaPDF()">📄 Exportar PDF Caja</button>
+          <button class="btn btn-g" onclick="exportarCajaPDF()">📄 Balance Caja</button>
         </div>
       </div>
     </section>
@@ -337,6 +337,16 @@
     </div>
   </div></div>
 
+  <div class="modal-bg" id="m-balance-caja"><div class="modal">
+    <div class="modal-head"><h3>Balance de Caja (USD)</h3><button class="btn-soft" onclick="closeModal('m-balance-caja')">✕</button></div>
+    <div class="field"><textarea id="balance-caja-texto" rows="12" readonly style="font-size:0.82rem;line-height:1.45;"></textarea></div>
+    <div class="actions" style="margin-bottom:0;">
+      <button class="btn btn-g" onclick="copiarBalanceCaja()">📋 Copiar</button>
+      <button class="btn btn-n" onclick="compartirBalanceWhatsApp()">💬 WhatsApp</button>
+      <button class="btn btn-a" onclick="compartirBalancePDF()">📄 PDF</button>
+    </div>
+  </div></div>
+
   <script>
     (function () {
       const showErr = msg => { const b = document.getElementById('err-banner'); if (b) { b.style.display = 'block'; b.textContent = 'Error: ' + msg; } };
@@ -369,6 +379,9 @@
       try { db = normalize(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('agrocontrol_v16') || localStorage.getItem('agrocontrol_v15') || localStorage.getItem('agrocontrol_v14') || '{}')); } catch (_) {}
 
       let almFilter = 'Todas', agruparAlm = false, cajaFilter = 'ALL';
+      let ultimoBalanceTexto = '';
+      let ultimoBalanceLines = [];
+
       const hoy = () => new Date().toISOString().slice(0,10);
       const arr = k => Array.isArray(db[k]) ? db[k] : (db[k] = []);
       const num = v => { const n = parseFloat(String(v ?? '').trim().replace(',', '.')); return Number.isFinite(n) ? n : 0; };
@@ -396,7 +409,6 @@
         render();
       };
 
-      // Generador PDF minimalista sin dependencias externas (Latin-1 seguro)
       function buildSimplePDF(lines) {
         const esc = s => String(s || '')
           .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -442,7 +454,7 @@
         return new Blob([pdf], { type: 'application/pdf' });
       }
 
-      window.exportarCajaPDF = async () => {
+      window.exportarCajaPDF = () => {
         const f = $('filtro-lote')?.value || 'ALL';
         const m = x => f === 'ALL' || (x?.loteId || 'GENERAL') === f;
         const cajaF = arr('caja').filter(m);
@@ -464,40 +476,59 @@
           `Entradas: ${fmt(entradas)} (Ventas ${fmt(ventas)} + Aportes ${fmt(aportes)})`,
           `Salidas: -${fmt(salidas)} (Insumos -${fmt(insumos)} | Gastos -${fmt(gastos)} | Jornales -${fmt(jornales)})`,
           `BALANCE NETO: ${fmt(balance)}`,
-          `----------------------------------------------------------------`,
+          `----------------------------------------`,
           `Movimientos (${rows.length}):`
         ];
 
-        if (!rows.length) lines.push('Sin movimientos en este filtro.');
-        else {
+        if (!rows.length) {
+          lines.push('Sin movimientos en este filtro.');
+        } else {
           for (const x of rows) {
             const signo = (x.kind === 'venta' || x.kind === 'aporte') ? '+' : '-';
-            const desc = `${x.fecha || ''} | ${loteNom(x.loteId)} | ${x.desc || ''}${x.socio ? ' (' + x.socio + ')' : ''} | ${signo}${fmt(x.usd)}`;
-            for (let i = 0; i < desc.length; i += 88) lines.push(desc.slice(i, i + 88));
+            lines.push(`${x.fecha || ''} | ${loteNom(x.loteId)} | ${x.desc || ''}${x.socio ? ' (' + x.socio + ')' : ''} | ${signo}${fmt(x.usd)}`);
           }
         }
 
-        const blob = buildSimplePDF(lines);
-        const filename = `balance-caja-${hoy()}.pdf`;
+        ultimoBalanceLines = lines;
+        ultimoBalanceTexto = lines.join('\n');
+        if ($('balance-caja-texto')) $('balance-caja-texto').value = ultimoBalanceTexto;
+        openModal('m-balance-caja');
+      };
 
+      window.copiarBalanceCaja = async () => {
+        const txt = $('balance-caja-texto')?.value || ultimoBalanceTexto || '';
+        if (!txt) return;
+        try {
+          await navigator.clipboard.writeText(txt);
+          alert('Balance copiado al portapapeles.');
+        } catch (_) {
+          const ta = $('balance-caja-texto');
+          if (ta) { ta.focus(); ta.select(); }
+          try { document.execCommand('copy'); alert('Balance copiado.'); }
+          catch (__) { alert('Mantén presionado el texto para copiarlo.'); }
+        }
+      };
+
+      window.compartirBalanceWhatsApp = () => {
+        const txt = $('balance-caja-texto')?.value || ultimoBalanceTexto || '';
+        if (!txt) return;
+        window.open('https://wa.me/?text=' + encodeURIComponent(txt.slice(0, 3500)), '_blank');
+      };
+
+      window.compartirBalancePDF = async () => {
+        if (!ultimoBalanceLines.length) exportarCajaPDF();
+        const blob = buildSimplePDF(ultimoBalanceLines);
+        const filename = `balance-caja-${hoy()}.pdf`;
         try {
           const file = new File([blob], filename, { type: 'application/pdf' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({ files: [file], title: 'Balance de Caja PDF' });
             return;
           }
-        } catch (err) { if (err?.name === 'AbortError') return; }
-
-        try {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url; a.download = filename;
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 2500);
-          alert('PDF generado: ' + filename);
         } catch (err) {
-          alert('No se pudo descargar el PDF en este WebView: ' + (err?.message || err));
+          if (err?.name === 'AbortError') return;
         }
+        alert('Este APK no permite compartir archivos PDF directo. Usa Copiar o WhatsApp.');
       };
 
       window.toggleSocioBox = pfx => {
