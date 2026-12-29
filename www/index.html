@@ -48,8 +48,8 @@
     .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
     .chip { background: var(--soft); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
     .chip.active { background: var(--green); color: #fff; border-color: var(--green); }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: #fff; }
-    .row-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: #fff; flex-wrap: wrap; }
+    .row-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 100%; }
     .empty { text-align: center; color: var(--muted); padding: 24px 12px; border: 1px dashed var(--border); border-radius: 14px; }
     .line { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px dashed var(--border); font-size: 0.92rem; }
     .summary-box { background: var(--green-light); border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -347,7 +347,7 @@
       const showErr = msg => { const b = document.getElementById('err-banner'); if (b) { b.style.display = 'block'; b.textContent = 'Error: ' + msg; } };
       window.addEventListener('error', e => showErr(e.message || 'error de script'));
 
-      const KEY = 'agrocontrol_v12';
+      const KEY = 'agrocontrol_v13';
       const $ = id => document.getElementById(id);
       const RULES = [
         { k:['actara','tiametoxam','imidacloprid','acetamiprid'], cat:'Insecticida', act:'Neonicotinoide', grp:'IRAC 4A' },
@@ -367,12 +367,12 @@
       };
 
       let db = empty();
-      try { db = normalize(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('agrocontrol_v11') || localStorage.getItem('agrocontrol_v10') || localStorage.getItem('agrocontrol_v9') || localStorage.getItem('agrocontrol_v8') || '{}')); } catch (_) {}
+      try { db = normalize(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('agrocontrol_v12') || localStorage.getItem('agrocontrol_v11') || localStorage.getItem('agrocontrol_v10') || localStorage.getItem('agrocontrol_v9') || localStorage.getItem('agrocontrol_v8') || '{}')); } catch (_) {}
 
       let almFilter = 'Todas', agruparAlm = false, cajaFilter = 'ALL';
       const hoy = () => new Date().toISOString().slice(0,10);
       const arr = k => Array.isArray(db[k]) ? db[k] : (db[k] = []);
-      const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+      const num = v => { const n = parseFloat(String(v ?? '').trim().replace(',', '.')); return Number.isFinite(n) ? n : 0; };
       const sum = (list, prop = 'usd') => (Array.isArray(list) ? list : []).reduce((a, x) => a + num(x?.[prop]), 0);
       const fmt = n => '$' + num(n).toFixed(2);
       const fmtBs = n => 'Bs. ' + (num(n) * (num(db.tasa) || 1)).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -391,7 +391,12 @@
         const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
         return Math.max(0, Math.floor((todayUtc - t) / 86400000));
       };
-      const persist = () => { db = normalize(db); try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {} render(); };
+      const persist = () => {
+        db = normalize(db);
+        try { localStorage.setItem(KEY, JSON.stringify(db)); }
+        catch (err) { showErr('No se pudo guardar en memoria local: ' + (err?.message || err)); }
+        render();
+      };
 
       window.toggleSocioBox = pfx => {
         const show = $(pfx + '-origen')?.value === 'Aporte socio';
@@ -636,17 +641,38 @@
       window.saveObrero = () => { if (!$('o-nom').value.trim()) return; arr('obreros').push({ id:'O'+Date.now(), nombre:$('o-nom').value.trim() }); $('o-nom').value=''; closeModal('m-obrero'); persist(); };
       window.saveJornal = () => {
         const obrId = $('j-obr')?.value || '';
-        const u = num($('j-usd')?.value);
-        if (!obrId || u <= 0) { alert('Selecciona un obrero y un monto mayor a 0.'); return; }
-        arr('jornales').push({ id:'J'+Date.now(), obrId, loteId:$('j-lote')?.value || 'GENERAL', usd:u, fecha:$('j-fec')?.value || hoy() });
-        $('j-usd').value=''; closeModal('m-jornal'); persist();
+        const rawVal = String($('j-usd')?.value ?? '').trim().replace(',', '.');
+        const u = Number(rawVal);
+        if (!obrId) { alert('Primero crea o selecciona un obrero.'); return; }
+        if (!Number.isFinite(u) || u <= 0) { alert('Escribe un monto de jornal mayor a 0.'); return; }
+        arr('jornales').push({
+          id: 'J' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          obrId,
+          loteId: $('j-lote')?.value || 'GENERAL',
+          usd: u,
+          fecha: $('j-fec')?.value || hoy()
+        });
+        $('j-usd').value = '';
+        closeModal('m-jornal');
+        persist();
       };
       window.saveAdelanto = () => {
         const obrId = $('ad-obr')?.value || '';
-        const u = num($('ad-usd')?.value);
-        if (!obrId || u <= 0) { alert('Selecciona un obrero y un monto mayor a 0.'); return; }
-        arr('adelantos').push({ id:'AD'+Date.now(), obrId, loteId:$('filtro-lote')?.value && $('filtro-lote').value !== 'ALL' ? $('filtro-lote').value : 'GENERAL', usd:u, fecha:hoy() });
-        $('ad-usd').value=''; closeModal('m-adelanto'); persist();
+        const rawVal = String($('ad-usd')?.value ?? '').trim().replace(',', '.');
+        const u = Number(rawVal);
+        if (!obrId) { alert('Primero crea o selecciona un obrero.'); return; }
+        if (!Number.isFinite(u) || u <= 0) { alert('Escribe un monto de adelanto mayor a 0.'); return; }
+        const fl = $('filtro-lote')?.value;
+        arr('adelantos').push({
+          id: 'AD' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          obrId,
+          loteId: fl && fl !== 'ALL' ? fl : 'GENERAL',
+          usd: u,
+          fecha: hoy()
+        });
+        $('ad-usd').value = '';
+        closeModal('m-adelanto');
+        persist();
       };
       window.saveSocio = () => { if (!$('s-nom').value.trim()) return; arr('socios').push({ id:'S'+Date.now(), nombre:$('s-nom').value.trim(), pct:num($('s-pct').value) }); $('s-nom').value=$('s-pct').value=''; closeModal('m-socio'); persist(); };
       window.saveAporte = () => {
