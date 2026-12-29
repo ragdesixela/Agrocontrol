@@ -22,9 +22,6 @@
     .hero-btns { display: flex; gap: 6px; flex-wrap: wrap; }
     .btn-ghost { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 8px 11px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
     .hero-bar { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .rate-box { background: rgba(0,0,0,0.18); border-radius: 12px; padding: 6px 10px; display: flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 700; }
-    .rate-box input { width: 82px; border: none; border-radius: 8px; padding: 4px 6px; font-weight: 800; color: var(--text); }
-    .rate-box button { background: #fff; color: var(--green-dark); border: none; border-radius: 8px; padding: 4px 8px; font-weight: 800; cursor: pointer; }
     .hero-bar select { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35); border-radius: 12px; padding: 6px 10px; font-weight: 700; }
     .hero-bar select option { color: var(--text); background: #fff; }
     main { padding: 14px; max-width: 860px; margin: 0 auto; }
@@ -69,20 +66,10 @@
     .nav button { flex: 1 0 68px; background: none; border: none; border-radius: 10px; padding: 5px 2px; color: var(--muted); font-size: 0.7rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
     .nav button.active { background: var(--green-light); color: var(--green-dark); }
     #err-banner { display:none; margin:12px; padding:12px; border-radius:12px; background:#fdecec; color:#8a1c1e; border:1px solid #f5c2c4; font-size:0.85rem; }
-    #diag-bar { display:none; margin:10px 14px 0; padding:9px 12px; border-radius:12px; background:#fff8e7; color:#6b4700; border:1px solid #f0d59c; font-size:0.8rem; line-height:1.4; }
-    @media print {
-      .hero, .nav, .actions, .actions-2, .btn-ghost, .btn-soft, .btn-del, .modal-bg, #diag-bar, main { display: none !important; }
-      #print-caja { display: block !important; padding: 16px; color: #111; background: #fff; }
-      #print-caja table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.85rem; }
-      #print-caja th, #print-caja td { border-bottom: 1px solid #ccc; padding: 7px 6px; text-align: left; }
-      #print-caja .num { text-align: right; white-space: nowrap; }
-      body { padding: 0; background: #fff; }
-    }
   </style>
 </head>
 <body>
   <div id="err-banner"></div>
-  <div id="diag-bar"></div>
   <header class="hero">
     <div class="hero-top">
       <div class="brand">
@@ -90,7 +77,7 @@
         <div>
           <div style="display:flex;align-items:center;gap:8px;">
             <strong style="font-size:1.2rem;">AgroControl</strong>
-            <span class="pill" id="net-pill">Offline</span>
+            <span class="pill">USD Offline</span>
           </div>
           <div style="font-size:0.84rem;cursor:pointer;" onclick="editarFinca()"><span id="finca-nombre">Mi Finca</span> ✏️</div>
         </div>
@@ -102,15 +89,11 @@
       </div>
     </div>
     <div class="hero-bar">
-      <div class="rate-box">
-        <span>USD/Bs</span>
-        <input type="number" step="0.01" id="tasa-input" value="45.00" onchange="cambiarTasa(this.value)" />
-        <button onclick="syncBCV(true)">↻ BCV</button>
-      </div>
       <div>
         <span style="font-size:0.84rem;font-weight:700;">Lote:</span>
         <select id="filtro-lote" onchange="render()"><option value="ALL">Todos</option></select>
       </div>
+      <span style="font-size:0.78rem;opacity:0.9;">Moneda única: USD ($)</span>
     </div>
   </header>
 
@@ -126,10 +109,10 @@
         <div class="row"><span><strong>3.</strong> Registra venta o aporte</span><button class="btn-soft" onclick="openModal('m-venta')">+ Venta</button></div>
       </div>
       <div class="kpi-grid">
-        <div class="kpi"><div class="kpi-lbl">Ingresos</div><div class="kpi-val" id="k-ing" style="color:var(--green);">$0.00</div><div class="kpi-sub" id="k-ing-bs">Bs. 0,00</div></div>
-        <div class="kpi"><div class="kpi-lbl">Gastos Totales</div><div class="kpi-val" id="k-gas" style="color:var(--danger);">$0.00</div><div class="kpi-sub" id="k-gas-bs">Bs. 0,00</div></div>
+        <div class="kpi"><div class="kpi-lbl">Ingresos</div><div class="kpi-val" id="k-ing" style="color:var(--green);">$0.00</div><div class="kpi-sub">Ventas registradas</div></div>
+        <div class="kpi"><div class="kpi-lbl">Gastos Totales</div><div class="kpi-val" id="k-gas" style="color:var(--danger);">$0.00</div><div class="kpi-sub">Insumos, gastos y jornales</div></div>
         <div class="kpi"><div class="kpi-lbl">Valor en Almacén</div><div class="kpi-val" id="k-alm">$0.00</div><div class="kpi-sub" id="k-alm-cnt">0 insumos</div></div>
-        <div class="kpi dark"><div class="kpi-lbl">Utilidad Neta</div><div class="kpi-val" id="k-net">$0.00</div><div class="kpi-sub" id="k-net-bs">Bs. 0,00</div></div>
+        <div class="kpi dark"><div class="kpi-lbl">Utilidad Neta</div><div class="kpi-val" id="k-net">$0.00</div><div class="kpi-sub">Ingresos menos gastos</div></div>
       </div>
       <div class="actions">
         <button class="btn btn-g" onclick="openModal('m-venta')">+ Venta</button>
@@ -147,8 +130,7 @@
         <h3 style="margin-bottom:6px;">Glosario rápido de campo</h3>
         <p style="font-size:0.86rem;color:var(--muted);line-height:1.5;">
           <strong>DDT:</strong> días después del trasplante para ubicar la etapa del cultivo.<br/>
-          <strong>IRAC / FRAC / HRAC:</strong> grupo químico del producto; rotarlos evita resistencia.<br/>
-          <strong>Tasa BCV:</strong> referencia USD/Bs editable o actualizable con red.
+          <strong>IRAC / FRAC / HRAC:</strong> grupo químico del producto; rotarlos evita resistencia.
         </p>
       </div>
     </section>
@@ -197,7 +179,7 @@
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
         <strong style="font-size:0.82rem;color:var(--muted);">MOVIMIENTOS DE CAJA</strong>
-        <button class="btn-soft" onclick="exportarCajaPDF()">📄 PDF Caja + Balance</button>
+        <button class="btn-soft" onclick="exportarCajaPDF()">📄 Exportar PDF + Balance</button>
       </div>
       <div id="lista-caja"></div>
     </section>
@@ -235,13 +217,13 @@
         <div class="line"><span>Insumos</span><strong id="r-ins" style="color:var(--danger);">-$0.00</strong></div>
         <div class="line"><span>Gastos/Maq</span><strong id="r-maq" style="color:var(--danger);">-$0.00</strong></div>
         <div class="line"><span>Jornales</span><strong id="r-jor" style="color:var(--danger);">-$0.00</strong></div>
-        <div class="line"><span>Utilidad Neta</span><div><strong id="r-net" style="color:var(--green);">$0.00</strong><div id="r-net-bs" style="font-size:0.82rem;color:var(--muted);text-align:right;">Bs. 0,00</div></div></div>
+        <div class="line"><span>Utilidad Neta</span><strong id="r-net" style="color:var(--green);">$0.00</strong></div>
         <div class="line"><span>Cosecha Total</span><strong id="r-cos">0 cestas (0.0 kg)</strong></div>
         <div class="line"><span>Mermas</span><strong id="r-mer">0.0 kg</strong></div>
         <div class="line"><span>Almacén</span><strong id="r-alm">$0.00</strong></div>
         <div class="actions-2" style="margin-top:14px;margin-bottom:0;">
           <button class="btn-soft" style="padding:12px;" onclick="compartirWhatsApp()">📱 Compartir WhatsApp</button>
-          <button class="btn btn-g" onclick="exportarCajaPDF()">🖨️ PDF Balance Caja</button>
+          <button class="btn btn-g" onclick="exportarCajaPDF()">📄 Exportar PDF Caja</button>
         </div>
       </div>
     </section>
@@ -272,7 +254,7 @@
       <div class="field"><label>$/und</label><input type="number" step="0.01" id="v-pre" oninput="calcVenta()"/></div>
     </div>
     <div class="field"><label>Estado</label><select id="v-est"><option>Pagada</option><option>Pendiente</option></select></div>
-    <div class="summary-box"><span id="v-kg-lbl">0 kg</span><div style="text-align:right;"><strong id="v-usd-lbl">$0.00</strong><div id="v-bs-lbl" style="font-size:0.8rem;color:var(--muted);">Bs. 0,00</div></div></div>
+    <div class="summary-box"><span id="v-kg-lbl">0 kg</span><strong id="v-usd-lbl">$0.00</strong></div>
     <button class="btn btn-g" style="width:100%" onclick="saveVenta()">Guardar Venta y Ver Factura</button>
   </div></div>
 
@@ -347,7 +329,7 @@
 
   <div class="modal-bg" id="m-respaldo"><div class="modal">
     <div class="modal-head"><h3>Respaldo de Datos</h3><button class="btn-soft" onclick="closeModal('m-respaldo')">✕</button></div>
-    <p class="hint">Si tu APK bloqueó la descarga directa, copia este JSON y guárdalo como <strong>agrocontrol.json</strong> o pégalo en un chat/nota.</p>
+    <p class="hint">Si tu APK bloqueó la descarga directa, copia este JSON y guárdalo como <strong>agrocontrol.json</strong>.</p>
     <div class="field"><textarea id="respaldo-texto" rows="10" style="font-size:0.78rem;"></textarea></div>
     <div class="actions-2" style="margin-bottom:0;">
       <button class="btn btn-g" onclick="copiarRespaldoModal()">📋 Copiar JSON</button>
@@ -355,25 +337,13 @@
     </div>
   </div></div>
 
-  <section id="print-caja" style="display:none;"></section>
-
   <script>
     (function () {
       const showErr = msg => { const b = document.getElementById('err-banner'); if (b) { b.style.display = 'block'; b.textContent = 'Error: ' + msg; } };
       window.addEventListener('error', e => showErr(e.message || 'error de script'));
 
-      const KEY = 'agrocontrol_v16';
+      const KEY = 'agrocontrol_usd_v1';
       const $ = id => document.getElementById(id);
-      const diag = { red: 'sin intentos', pdf: 'sin intentos' };
-      const setDiag = (canal, msg) => {
-        const hora = new Date().toTimeString().slice(0, 8);
-        diag[canal] = `${msg} (${hora})`;
-        const el = $('diag-bar');
-        if (!el) return;
-        el.style.display = 'block';
-        el.innerHTML = `<strong>Diagnóstico:</strong> Red/BCV: ${diag.red} • PDF/Caja: ${diag.pdf}`;
-      };
-
       const RULES = [
         { k:['actara','tiametoxam','imidacloprid','acetamiprid'], cat:'Insecticida', act:'Neonicotinoide', grp:'IRAC 4A' },
         { k:['coragen','clorantraniliprol','prevathon'], cat:'Insecticida', act:'Diamida antranílica', grp:'IRAC 28' },
@@ -383,14 +353,12 @@
         { k:['roundup','glifosato','faena'], cat:'Herbicida', act:'Glifosato', grp:'HRAC 9' },
         { k:['20-20-20','15-5-30','nitrato','mkp','urea','npk'], cat:'Fertilizante', act:'Nutrición NPK', grp:'NUT-NPK' }
       ];
-      const empty = () => ({ finca:'Mi Finca', tasa:45, factSeq:1, lotes:[], almacen:[], tratos:[], cosechas:[], caja:[], obreros:[], jornales:[], adelantos:[], socios:[], aportes:[] });
+      const empty = () => ({ finca:'Mi Finca', factSeq:1, lotes:[], almacen:[], tratos:[], cosechas:[], caja:[], obreros:[], jornales:[], adelantos:[], socios:[], aportes:[] });
       const normalize = raw => {
         const base = empty(), src = (raw && typeof raw === 'object') ? raw : {};
-        const tasaRaw = Number(String(src.tasa ?? '').replace(',', '.'));
-        const tasa = (Number.isFinite(tasaRaw) && tasaRaw > 1 && tasaRaw < 500) ? tasaRaw : base.tasa;
-        const out = { finca: src.finca || base.finca, tasa, factSeq: Number(src.factSeq) > 0 ? Number(src.factSeq) : 1 };
+        const out = { finca: src.finca || base.finca, factSeq: Number(src.factSeq) > 0 ? Number(src.factSeq) : 1 };
         for (const k of Object.keys(base)) {
-          if (['finca','tasa','factSeq'].includes(k)) continue;
+          if (['finca','factSeq'].includes(k)) continue;
           if (k === 'jornales') out.jornales = Array.isArray(src.jornales) ? src.jornales : (Array.isArray(src.jornadas) ? src.jornadas : []);
           else out[k] = Array.isArray(src[k]) ? src[k] : [];
         }
@@ -398,7 +366,7 @@
       };
 
       let db = empty();
-      try { db = normalize(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('agrocontrol_v15') || localStorage.getItem('agrocontrol_v14') || localStorage.getItem('agrocontrol_v13') || '{}')); } catch (_) {}
+      try { db = normalize(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('agrocontrol_v16') || localStorage.getItem('agrocontrol_v15') || localStorage.getItem('agrocontrol_v14') || '{}')); } catch (_) {}
 
       let almFilter = 'Todas', agruparAlm = false, cajaFilter = 'ALL';
       const hoy = () => new Date().toISOString().slice(0,10);
@@ -406,7 +374,6 @@
       const num = v => { const n = parseFloat(String(v ?? '').trim().replace(',', '.')); return Number.isFinite(n) ? n : 0; };
       const sum = (list, prop = 'usd') => (Array.isArray(list) ? list : []).reduce((a, x) => a + num(x?.[prop]), 0);
       const fmt = n => '$' + num(n).toFixed(2);
-      const fmtBs = n => 'Bs. ' + (num(n) * (num(db.tasa) || 1)).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const loteNom = id => id === 'GENERAL' ? 'General' : (arr('lotes').find(l => l.id === id)?.nombre || 'General');
       const obrNom = id => arr('obreros').find(o => o.id === id)?.nombre || 'Obrero';
       const parseUtc = fecha => {
@@ -429,6 +396,52 @@
         render();
       };
 
+      // Generador PDF minimalista sin dependencias externas (Latin-1 seguro)
+      function buildSimplePDF(lines) {
+        const esc = s => String(s || '')
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^\x20-\x7E]/g, ' ')
+          .replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+        const perPage = 44;
+        const pages = [];
+        for (let i = 0; i < lines.length; i += perPage) pages.push(lines.slice(i, i + perPage));
+        if (!pages.length) pages.push(['Balance de Caja - Sin datos']);
+
+        const objs = [];
+        const addObj = str => { objs.push(str); return objs.length; };
+        const catalogId = addObj('');
+        const pagesId = addObj('');
+        const fontId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+        const pageIds = [];
+
+        for (const pLines of pages) {
+          let stream = 'BT\n/F1 10 Tf\n40 760 Td\n16 TL\n';
+          pLines.forEach((ln, idx) => {
+            if (idx === 0) stream += `/F1 13 Tf\n(${esc(ln)}) Tj\n/F1 10 Tf\nT*\n`;
+            else stream += `(${esc(ln)}) Tj\nT*\n`;
+          });
+          stream += 'ET';
+          const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+          const pageId = addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${fontId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+          pageIds.push(pageId);
+        }
+
+        objs[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`;
+        objs[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+
+        let pdf = '%PDF-1.4\n';
+        const offsets = [0];
+        objs.forEach((body, idx) => {
+          offsets.push(pdf.length);
+          pdf += `${idx + 1} 0 obj\n${body}\nendobj\n`;
+        });
+        const xrefPos = pdf.length;
+        pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+        for (let i = 1; i <= objs.length; i++) pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+        pdf += `trailer\n<< /Size ${objs.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+        return new Blob([pdf], { type: 'application/pdf' });
+      }
+
       window.exportarCajaPDF = async () => {
         const f = $('filtro-lote')?.value || 'ALL';
         const m = x => f === 'ALL' || (x?.loteId || 'GENERAL') === f;
@@ -445,109 +458,46 @@
         const salidas = insumos + gastos + jornales;
         const balance = entradas - salidas;
 
-        const htmlReporte = `
-          <h2 style="margin-bottom:4px;">${db.finca} — Balance de Caja</h2>
-          <div style="font-size:0.85rem;color:#555;margin-bottom:12px;">
-            Fecha: ${hoy()} • Lote: ${f === 'ALL' ? 'Todos' : loteNom(f)} • Filtro: ${cajaFilter.toUpperCase()} • Tasa: Bs. ${num(db.tasa).toFixed(2)}/$
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
-            <div style="border:1px solid #ccc;border-radius:8px;padding:8px;"><strong>Entradas</strong><div>${fmt(entradas)}</div><small>${fmtBs(entradas)}</small></div>
-            <div style="border:1px solid #ccc;border-radius:8px;padding:8px;"><strong>Salidas (incl. jornales)</strong><div>-${fmt(salidas)}</div><small>${fmtBs(-salidas)}</small></div>
-            <div style="border:1px solid #ccc;border-radius:8px;padding:8px;"><strong>Balance Neto</strong><div>${fmt(balance)}</div><small>${fmtBs(balance)}</small></div>
-          </div>
-          <div style="font-size:0.84rem;margin-bottom:8px;">
-            Ventas: <strong>${fmt(ventas)}</strong> • Aportes: <strong>${fmt(aportes)}</strong> • Insumos: <strong>-${fmt(insumos)}</strong> • Gastos/Maq.: <strong>-${fmt(gastos)}</strong> • Jornales: <strong>-${fmt(jornales)}</strong>
-          </div>
-          <table style="width:100%;border-collapse:collapse;font-size:0.85rem;">
-            <thead>
-              <tr><th style="border-bottom:1px solid #ccc;padding:6px;text-align:left;">Fecha</th><th style="border-bottom:1px solid #ccc;padding:6px;text-align:left;">Lote</th><th style="border-bottom:1px solid #ccc;padding:6px;text-align:left;">Detalle</th><th style="border-bottom:1px solid #ccc;padding:6px;text-align:right;">Monto</th></tr>
-            </thead>
-            <tbody>
-              ${rows.length ? rows.map(x => {
-                const signo = (x.kind === 'venta' || x.kind === 'aporte') ? '+' : '-';
-                return `<tr>
-                  <td style="border-bottom:1px solid #eee;padding:6px;">${x.fecha || ''}</td>
-                  <td style="border-bottom:1px solid #eee;padding:6px;">${loteNom(x.loteId)}</td>
-                  <td style="border-bottom:1px solid #eee;padding:6px;">${x.desc || ''}${x.socio ? ` (Socio: ${x.socio})` : ''}</td>
-                  <td style="border-bottom:1px solid #eee;padding:6px;text-align:right;"><strong>${signo}${fmt(x.usd)}</strong></td>
-                </tr>`;
-              }).join('') : '<tr><td colspan="4" style="text-align:center;color:#666;padding:10px;">Sin movimientos en este filtro</td></tr>'}
-            </tbody>
-          </table>
-        `;
+        const lines = [
+          `${db.finca} - Balance de Caja (USD)`,
+          `Fecha: ${hoy()} | Lote: ${f === 'ALL' ? 'Todos' : loteNom(f)} | Filtro: ${cajaFilter.toUpperCase()}`,
+          `Entradas: ${fmt(entradas)} (Ventas ${fmt(ventas)} + Aportes ${fmt(aportes)})`,
+          `Salidas: -${fmt(salidas)} (Insumos -${fmt(insumos)} | Gastos -${fmt(gastos)} | Jornales -${fmt(jornales)})`,
+          `BALANCE NETO: ${fmt(balance)}`,
+          `----------------------------------------------------------------`,
+          `Movimientos (${rows.length}):`
+        ];
 
-        const target = $('print-caja');
-        if (target) target.innerHTML = htmlReporte;
+        if (!rows.length) lines.push('Sin movimientos en este filtro.');
+        else {
+          for (const x of rows) {
+            const signo = (x.kind === 'venta' || x.kind === 'aporte') ? '+' : '-';
+            const desc = `${x.fecha || ''} | ${loteNom(x.loteId)} | ${x.desc || ''}${x.socio ? ' (' + x.socio + ')' : ''} | ${signo}${fmt(x.usd)}`;
+            for (let i = 0; i < desc.length; i += 88) lines.push(desc.slice(i, i + 88));
+          }
+        }
 
-        let printed = false;
-        const onAfter = () => { printed = true; };
-        window.addEventListener('afterprint', onAfter, { once: true });
-        try { window.print(); } catch (_) {}
-        await new Promise(r => setTimeout(r, 450));
-        window.removeEventListener('afterprint', onAfter);
+        const blob = buildSimplePDF(lines);
+        const filename = `balance-caja-${hoy()}.pdf`;
 
-        if (printed) { setDiag('pdf', 'print() lanzado'); return; }
-
-        const docHtml = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Balance Caja</title></head><body style="font-family:system-ui,sans-serif;padding:16px;color:#111;">${htmlReporte}</body></html>`;
-        const filename = `balance-caja-${hoy()}.html`;
         try {
-          const file = new File([docHtml], filename, { type: 'text/html' });
+          const file = new File([blob], filename, { type: 'application/pdf' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: 'Balance de Caja' });
-            setDiag('pdf', 'compartido vía hoja nativa');
+            await navigator.share({ files: [file], title: 'Balance de Caja PDF' });
             return;
           }
-        } catch (err) { setDiag('pdf', 'share falló: ' + (err?.message || err)); }
+        } catch (err) { if (err?.name === 'AbortError') return; }
 
         try {
-          const url = URL.createObjectURL(new Blob([docHtml], { type: 'text/html' }));
+          const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
-          a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 2000);
-          setDiag('pdf', 'descarga HTML fallback');
+          a.href = url; a.download = filename;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 2500);
+          alert('PDF generado: ' + filename);
         } catch (err) {
-          const msg = err?.message || 'print() bloqueado en WebView';
-          setDiag('pdf', msg);
-          alert('No se pudo abrir el diálogo de PDF en este APK. Usa "Compartir WhatsApp".');
+          alert('No se pudo descargar el PDF en este WebView: ' + (err?.message || err));
         }
-      };
-
-      window.syncBCV = async msg => {
-        if ($('net-pill')) $('net-pill').textContent = navigator.onLine ? 'Online' : 'Offline';
-        if (!navigator.onLine) {
-          setDiag('red', 'sin conexión');
-          if (msg) alert('Sin conexión: se conserva la tasa guardada.');
-          return;
-        }
-        const endpoints = [
-          'https://ve.dolarapi.com/v1/dolares/oficial',
-          'https://pydolarve.org/api/v1/dollar?page=bcv'
-        ];
-        let lastErr = 'sin respuesta válida';
-        for (const url of endpoints) {
-          const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 7000);
-          try {
-            const r = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
-            clearTimeout(timer);
-            if (!r.ok) { lastErr = `HTTP ${r.status}`; continue; }
-            const d = await r.json();
-            const t = num(d?.promedio ?? d?.venta ?? d?.monitors?.bcv?.price ?? d?.price);
-            if (t > 1 && t < 500) {
-              db.tasa = Number(t.toFixed(2));
-              persist();
-              setDiag('red', 'OK Bs. ' + db.tasa);
-              if (msg) alert('BCV actualizado: Bs. ' + db.tasa);
-              return;
-            }
-            lastErr = 'formato sin tasa';
-          } catch (err) {
-            clearTimeout(timer);
-            lastErr = err?.name === 'AbortError' ? 'tiempo agotado' : (err?.message || 'error de red/CORS');
-          }
-        }
-        setDiag('red', lastErr);
-        if (msg) alert('No se pudo actualizar BCV (' + lastErr + '). Revisa conexión/VPN o ingresa la tasa manual.');
       };
 
       window.toggleSocioBox = pfx => {
@@ -648,10 +598,10 @@
             if (!merged) db = normalize(raw);
             else {
               const inc = normalize(raw);
-              db.finca = inc.finca || db.finca; db.tasa = inc.tasa || db.tasa;
+              db.finca = inc.finca || db.finca;
               db.factSeq = Math.max(num(db.factSeq) || 1, num(inc.factSeq) || 1);
               for (const k of Object.keys(empty())) {
-                if (['finca', 'tasa', 'factSeq'].includes(k)) continue;
+                if (['finca', 'factSeq'].includes(k)) continue;
                 const map = new Map(arr(k).map(x => [x.id, x]));
                 inc[k].forEach(x => { if (x && x.id) map.set(x.id, x); else arr(k).push(x); });
                 db[k] = [...map.values()];
@@ -706,7 +656,6 @@
       };
       window.closeModal = id => $(id)?.classList.remove('open');
       window.editarFinca = () => { const n = prompt('Nombre:', db.finca); if (n && n.trim()) { db.finca = n.trim(); persist(); } };
-      window.cambiarTasa = v => { const n = num(v); if (n > 1 && n < 500) { db.tasa = n; persist(); } };
       window.cargarEjemplo = () => { if (!arr('lotes').length) { db.lotes = [{ id:'L1', nombre:'Tomate Lote 1', area:'10,000', fecha:hoy() }]; db.socios = [{ id:'S1', nombre:'Socio 1', pct:50 }]; persist(); } };
       window.autoDetect = () => { const q = ($('i-nom')?.value || '').toLowerCase(); const r = RULES.find(x => x.k.some(k => q.includes(k))); if (r) { $('i-cat').value = r.cat; if (r.act) $('i-act').value = r.act; $('i-grp').value = r.grp; } };
       window.calcVenta = () => {
@@ -714,7 +663,6 @@
         const kg = u === 'kg' ? c : c * 24, usd = c * p;
         if ($('v-kg-lbl')) $('v-kg-lbl').textContent = kg.toFixed(1) + ' kg';
         if ($('v-usd-lbl')) $('v-usd-lbl').textContent = fmt(usd);
-        if ($('v-bs-lbl')) $('v-bs-lbl').textContent = fmtBs(usd);
       };
       window.saveLote = () => { if (!$('l-nom').value.trim()) return; arr('lotes').push({ id:'L'+Date.now(), nombre:$('l-nom').value.trim(), area:$('l-area').value.trim(), fecha:$('l-fec').value || hoy() }); $('l-nom').value=$('l-area').value=''; closeModal('m-lote'); persist(); };
       window.saveVenta = () => {
@@ -724,7 +672,7 @@
         const kg = $('v-und').value === 'kg' ? c : c * 24;
         arr('caja').push({ id:'M'+Date.now(), kind:'venta', loteId:$('v-lote').value, desc:`${fac} - ${cli} (${est})`, usd, fecha:fec });
         db.factSeq = (num(db.factSeq) || 1) + 1;
-        $('factura-detalle').innerHTML = `<strong>${fac}</strong> • ${fec}<br/>Emisor: ${$('v-emi').value || db.finca}<br/>Cliente: ${cli} (${rif})<br/>Dirección: ${dir}<br/>Cantidad: ${kg.toFixed(1)} kg • Estado: ${est}<br/><strong>Total: ${fmt(usd)} (${fmtBs(usd)})</strong>`;
+        $('factura-detalle').innerHTML = `<strong>${fac}</strong> • ${fec}<br/>Emisor: ${$('v-emi').value || db.finca}<br/>Cliente: ${cli} (${rif})<br/>Dirección: ${dir}<br/>Cantidad: ${kg.toFixed(1)} kg • Estado: ${est}<br/><strong>Total: ${fmt(usd)}</strong>`;
         $('v-cant').value=$('v-pre').value=$('v-cli').value=$('v-rif').value=$('v-dir').value='';
         closeModal('m-venta'); openModal('m-factura'); persist();
       };
@@ -801,7 +749,7 @@
       window.toggleAgrupar = () => { agruparAlm = !agruparAlm; render(); };
       window.compartirWhatsApp = () => {
         const f = $('filtro-lote')?.value || 'ALL';
-        const txt = `*${db.finca}* (${f==='ALL'?'Todos':loteNom(f)})\nIngresos: ${$('r-ing').textContent}\nAportes: ${$('r-apo').textContent}\nInsumos: ${$('r-ins').textContent}\nGastos/Maq: ${$('r-maq').textContent}\nJornales: ${$('r-jor').textContent}\nUtilidad Neta: ${$('r-net').textContent} (${$('r-net-bs').textContent})\nCosecha: ${$('r-cos').textContent}\nAlmacén: ${$('r-alm').textContent}`;
+        const txt = `*${db.finca}* (${f==='ALL'?'Todos':loteNom(f)}) - USD\nIngresos: ${$('r-ing').textContent}\nAportes: ${$('r-apo').textContent}\nInsumos: ${$('r-ins').textContent}\nGastos/Maq: ${$('r-maq').textContent}\nJornales: ${$('r-jor').textContent}\nUtilidad Neta: ${$('r-net').textContent}\nCosecha: ${$('r-cos').textContent}\nAlmacén: ${$('r-alm').textContent}`;
         window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
       };
 
@@ -831,9 +779,7 @@
       window.render = () => {
         try {
           db = normalize(db);
-          if ($('net-pill')) $('net-pill').textContent = navigator.onLine ? 'Online' : 'Offline';
           if ($('finca-nombre')) $('finca-nombre').textContent = db.finca;
-          if ($('tasa-input')) $('tasa-input').value = db.tasa;
           fillSelects();
 
           const f = $('filtro-lote')?.value || 'ALL', m = x => f === 'ALL' || (x?.loteId || 'GENERAL') === f;
@@ -852,10 +798,10 @@
           const kgNet = cosF.reduce((a, x) => a + Math.max(0, num(x.kg) - num(x.merma)), 0);
           const merKg = cosF.reduce((a, x) => a + num(x.merma), 0);
 
-          $('k-ing').textContent = fmt(ing); $('k-ing-bs').textContent = fmtBs(ing);
-          $('k-gas').textContent = fmt(gas); $('k-gas-bs').textContent = fmtBs(gas);
+          $('k-ing').textContent = fmt(ing);
+          $('k-gas').textContent = fmt(gas);
           $('k-alm').textContent = fmt(almVal); $('k-alm-cnt').textContent = `${arr('almacen').length} insumos`;
-          $('k-net').textContent = fmt(net); $('k-net-bs').textContent = fmtBs(net);
+          $('k-net').textContent = fmt(net);
           $('k-lotes-title').textContent = `Lotes Activos (${arr('lotes').length})`;
           $('inicio-lotes').innerHTML = arr('lotes').length ? arr('lotes').map(renderLoteRow).join('') : '<div class="empty">Sin lotes</div>';
           $('lotes-count').textContent = `Lotes (${arr('lotes').length})`;
@@ -897,15 +843,15 @@
           $('lista-aportes').innerHTML = apF.length ? apF.map(a => `<div class="row"><div><strong>${a.socio}</strong>${a.det ? ' • '+a.det : ''}<div style="font-size:0.8rem;color:var(--muted);">${loteNom(a.loteId)}${a.fecha ? ' • '+a.fecha : ''}</div></div><div class="row-actions"><strong>${fmt(a.usd)}</strong><button class="btn-del" onclick="delItem('aportes','${a.id}')">✕</button></div></div>`).join('') : '<div class="empty">Sin aportes</div>';
 
           $('rep-titulo').textContent = `Resumen ${db.finca}`;
-          $('rep-sub').textContent = `Lote: ${f==='ALL'?'Todos':loteNom(f)} • Tasa: Bs. ${num(db.tasa).toFixed(2)}/$`;
+          $('rep-sub').textContent = `Lote: ${f==='ALL'?'Todos':loteNom(f)} • Moneda: USD ($)`;
           $('r-ing').textContent = fmt(ing); $('r-apo').textContent = fmt(apo); $('r-ins').textContent = '-'+fmt(ins); $('r-maq').textContent = '-'+fmt(maq); $('r-jor').textContent = '-'+fmt(jor);
-          $('r-net').textContent = fmt(net); $('r-net-bs').textContent = fmtBs(net);
+          $('r-net').textContent = fmt(net);
           $('r-cos').textContent = `${(kgNet/24).toFixed(1)} cestas (${kgNet.toFixed(1)} kg)`; $('r-mer').textContent = `${merKg.toFixed(1)} kg`; $('r-alm').textContent = fmt(almVal);
         } catch (err) { showErr(err && err.message ? err.message : 'fallo al renderizar'); }
       };
 
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { render(); syncBCV(false); });
-      else { render(); syncBCV(false); }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
+      else render();
     })();
   </script>
 </body>
