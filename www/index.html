@@ -1,559 +1,710 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>AgroControl</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroControl Offline</title>
   <style>
     :root {
-      --bg-primary: #121212;
-      --bg-surface: #1e1e1e;
-      --bg-card: #252525;
-      --primary: #4CAF50;
-      --primary-dark: #388E3C;
-      --accent: #8BC34A;
-      --text: #ffffff;
-      --text-muted: #b0bec5;
-      --danger: #ef5350;
-      --warning: #ffb74d;
-      --info: #29b6f6;
+      --bg: #f3f6f4;
+      --surface: #ffffff;
+      --surface-soft: #eef5f0;
+      --green: #1f8a3b;
+      --green-dark: #15662b;
+      --green-light: #e6f4ea;
+      --text: #1b241d;
+      --muted: #5d6d63;
+      --danger: #d9383a;
+      --border: #dce6df;
+      --shadow: 0 4px 14px rgba(17, 45, 24, 0.08);
     }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+
     body {
-      background-color: var(--bg-primary);
+      background: var(--bg);
       color: var(--text);
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
+      min-height: 100vh;
+      padding-bottom: 86px;
     }
 
-    /* Pantalla de Bienvenida */
-    #welcome-screen {
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: var(--bg-primary);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 24px;
-      text-align: center;
-    }
-    .welcome-logo {
-      font-size: 4rem;
-      margin-bottom: 16px;
-    }
-    .welcome-title {
-      font-size: 2.2rem;
-      color: var(--primary);
-      margin-bottom: 8px;
-    }
-    .welcome-subtitle {
-      color: var(--text-muted);
-      margin-bottom: 32px;
-    }
-    .welcome-btn {
-      background-color: var(--primary);
-      color: white;
-      border: none;
-      padding: 14px 40px;
-      font-size: 1.1rem;
-      font-weight: bold;
-      border-radius: 25px;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
-    }
-
-    /* Barra Superior */
-    header {
-      background-color: var(--bg-surface);
+    /* Cabecera verde tipo captura */
+    .hero-header {
+      background: linear-gradient(145deg, #259b43, #177330);
+      color: #fff;
       padding: 16px;
-      text-align: center;
-      border-bottom: 1px solid #333;
-      font-size: 1.2rem;
-      font-weight: bold;
-      color: var(--primary);
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .hero-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
 
-    /* Contenedor Principal de Pantallas */
-    main {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-      padding-bottom: 80px; /* Espacio para el menú inferior */
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: rgba(255,255,255,0.18);
+      display: grid; place-items: center; font-size: 1.4rem;
+    }
+    .brand-title-row { display: flex; align-items: center; gap: 8px; }
+    .brand-title { font-size: 1.25rem; font-weight: 800; }
+    .pill-offline {
+      background: rgba(255,255,255,0.22);
+      padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+    }
+    .finca-edit {
+      font-size: 0.85rem; opacity: 0.95; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; margin-top: 2px;
     }
 
-    .screen {
-      display: none;
-    }
-    .screen.active {
-      display: block;
+    .btn-backup {
+      background: rgba(255,255,255,0.2);
+      color: #fff; border: 1px solid rgba(255,255,255,0.35);
+      padding: 8px 12px; border-radius: 12px; font-weight: 700; font-size: 0.85rem;
+      cursor: pointer;
     }
 
-    /* Tarjetas y Estilos */
+    .hero-controls {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rate-box {
+      background: rgba(0,0,0,0.18);
+      border-radius: 12px;
+      padding: 6px 10px;
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.85rem; font-weight: 700;
+    }
+    .rate-box input {
+      width: 78px; border: none; border-radius: 8px;
+      padding: 4px 6px; font-weight: 800; color: var(--text); background: #fff;
+    }
+
+    .lote-filter {
+      display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 700;
+    }
+    .lote-filter select {
+      background: rgba(255,255,255,0.2); color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 12px; padding: 6px 10px; font-weight: 700;
+    }
+    .lote-filter select option { color: var(--text); background: #fff; }
+
+    main { padding: 14px; max-width: 760px; margin: 0 auto; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
     .card {
-      background-color: var(--bg-surface);
-      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       padding: 16px;
-      margin-bottom: 16px;
-      border: 1px solid #333;
-    }
-    h2 {
-      font-size: 1.3rem;
-      margin-bottom: 12px;
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .stat-box {
-      background-color: var(--bg-card);
-      padding: 14px;
-      border-radius: 8px;
-      text-align: center;
-    }
-    .stat-box .num {
-      font-size: 1.5rem;
-      font-weight: bold;
-      color: var(--primary);
-      margin-top: 4px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
 
-    /* Formularios */
-    .form-group {
-      margin-bottom: 12px;
+    .guide-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
     }
-    label {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
+    .guide-tag {
+      color: var(--green); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.5px;
     }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px;
-      background-color: var(--bg-card);
-      border: 1px solid #444;
-      border-radius: 6px;
-      color: white;
-      font-size: 1rem;
-    }
-    input:focus, select:focus {
-      border-color: var(--primary);
-      outline: none;
-    }
-    .btn {
-      background-color: var(--primary);
-      color: white;
-      border: none;
-      padding: 12px;
-      font-size: 1rem;
-      font-weight: bold;
-      border-radius: 8px;
-      width: 100%;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-    .btn:active {
-      background-color: var(--primary-dark);
+    .btn-soft {
+      background: var(--surface-soft); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
     }
 
-    /* Listas de Registros */
-    .item-list {
-      margin-top: 12px;
-    }
-    .item-row {
-      background-color: var(--bg-card);
-      padding: 12px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-left: 4px solid var(--primary);
-    }
-    .item-info h4 {
-      font-size: 1rem;
-    }
-    .item-info p {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-    .badge {
-      padding: 3px 8px;
-      border-radius: 12px;
-      font-size: 0.75rem;
-      font-weight: bold;
-    }
-    .badge-riego { background-color: var(--info); color: white; }
-    .badge-gasto { background-color: var(--danger); color: white; }
+    .guide-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 10px; }
 
-    /* Barra de Navegación Inferior */
-    nav {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      height: 65px;
-      background-color: var(--bg-surface);
-      border-top: 1px solid #333;
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      z-index: 100;
-      padding-bottom: env(safe-area-inset-bottom);
+    .step-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: #f9fbf9; border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+      font-size: 0.9rem;
     }
-    .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 0.75rem;
-      background: none;
-      border: none;
-      cursor: pointer;
-      flex: 1;
-      height: 100%;
-      justify-content: center;
+    .step-action {
+      background: var(--green-light); color: var(--green-dark);
+      border: none; border-radius: 10px; padding: 6px 10px;
+      font-weight: 800; font-size: 0.8rem; white-space: nowrap; cursor: pointer;
     }
-    .nav-item .icon {
-      font-size: 1.4rem;
-      margin-bottom: 2px;
+
+    .kpi-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;
     }
-    .nav-item.active {
-      color: var(--primary);
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; box-shadow: var(--shadow);
     }
+    .kpi-label { font-size: 0.76rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .kpi-usd { font-size: 1.55rem; font-weight: 900; margin-top: 4px; }
+    .kpi-usd.income { color: var(--green); }
+    .kpi-usd.expense { color: var(--danger); }
+    .kpi-bs { font-size: 0.85rem; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+    h2 { font-size: 1.05rem; font-weight: 800; margin-bottom: 10px; color: var(--green-dark); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 10px; }
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 0.92rem;
+    }
+
+    .btn-primary {
+      width: 100%; background: var(--green); color: #fff; border: none;
+      border-radius: 12px; padding: 11px 14px; font-weight: 800; font-size: 0.92rem; cursor: pointer;
+    }
+    .btn-primary:active { background: var(--green-dark); }
+
+    .list-item {
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; margin-bottom: 8px; background: #fcfdfb;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .item-title { font-weight: 800; font-size: 0.93rem; }
+    .item-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .btn-del {
+      background: #fdecec; color: var(--danger); border: 1px solid #f5c2c4;
+      border-radius: 8px; padding: 6px 9px; font-weight: 700; font-size: 0.78rem; cursor: pointer;
+    }
+
+    /* Barra inferior con los 9 módulos */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; overflow-x: auto; gap: 2px; padding: 6px 6px 10px;
+      z-index: 50; box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+    }
+    .nav-btn {
+      min-width: 68px; flex: 1 0 auto;
+      background: none; border: none; border-radius: 10px;
+      padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: var(--muted); font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .nav-btn.active { background: var(--green-light); color: var(--green-dark); }
+    .nav-btn span:first-child { font-size: 1.2rem; }
+
+    .empty { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 14px; }
+    .report-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 0.92rem; }
   </style>
 </head>
 <body>
 
-  <!-- Pantalla de Bienvenida -->
-  <div id="welcome-screen">
-    <div class="welcome-logo">🌾</div>
-    <h1 class="welcome-title">AgroControl</h1>
-    <p class="welcome-subtitle">Gestión Agrícola y Control de Cultivos</p>
-    <button class="welcome-btn" onclick="startApp()">Ingresar al Sistema</button>
-  </div>
+  <header class="hero-header">
+    <div class="hero-top">
+      <div class="brand">
+        <div class="brand-icon">🌱</div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-title">AgroControl</span>
+            <span class="pill-offline">Offline</span>
+          </div>
+          <div class="finca-edit" onclick="editarFinca()">
+            <span id="nombre-finca">Mi Finca</span> ✏️
+          </div>
+        </div>
+      </div>
+      <button class="btn-backup" onclick="exportarRespaldo()">💾 Respaldo</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importarRespaldo(event)" />
+    </div>
 
-  <!-- Barra Superior -->
-  <header>
-    <span>🌾 AgroControl</span>
-    <span style="font-size: 0.85rem; color: #888;">v1.1</span>
+    <div class="hero-controls">
+      <div class="rate-box">
+        <span>USD/Bs</span>
+        <input type="number" id="tasa-usd" step="0.01" value="45.00" onchange="cambiarTasa(this.value)" />
+      </div>
+      <div class="lote-filter">
+        <span>Lote:</span>
+        <select id="filtro-lote" onchange="renderTodo()">
+          <option value="ALL">Todos</option>
+        </select>
+      </div>
+    </div>
   </header>
 
-  <!-- Contenido Principal -->
   <main>
-    <!-- Pantalla 1: Inicio / Resumen -->
-    <div id="screen-inicio" class="screen active">
+    <!-- INICIO -->
+    <section id="tab-inicio" class="tab-view active">
       <div class="card">
-        <h2>📊 Resumen del Campo</h2>
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div>Lotes Registrados</div>
-            <div id="stat-lotes" class="num">3</div>
-          </div>
-          <div class="stat-box">
-            <div>Tareas Pendientes</div>
-            <div class="num" style="color: var(--warning);">2</div>
-          </div>
-          <div class="stat-box">
-            <div>Último Riego</div>
-            <div id="stat-riego" class="num" style="font-size: 1rem; color: var(--info);">Hoy</div>
-          </div>
-          <div class="stat-box">
-            <div>Gastos del Mes</div>
-            <div id="stat-gastos" class="num" style="color: var(--danger);">$120</div>
-          </div>
+        <div class="guide-header">
+          <span class="guide-tag">GUÍA RÁPIDA</span>
+          <button class="btn-soft" onclick="cargarEjemplo()">Cargar ejemplo</button>
+        </div>
+        <div class="guide-title">Empieza en 3 pasos</div>
+        <div class="step-row">
+          <span><strong>1.</strong> Crea tu lote (ej. Tomate Lote 1)</span>
+          <button class="step-action" onclick="irTab('lotes')">+ Lote</button>
+        </div>
+        <div class="step-row">
+          <span><strong>2.</strong> Carga insumos (semilla, hidrosoluble)</span>
+          <button class="step-action" onclick="irTab('almacen')">+ Insumo</button>
+        </div>
+        <div class="step-row">
+          <span><strong>3.</strong> Registra movimiento (compra o venta)</span>
+          <button class="step-action" onclick="irTab('caja')">+ Venta</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label" id="label-ingresos">INGRESOS (TODOS)</div>
+          <div class="kpi-usd income" id="kpi-ingresos-usd">$0.00</div>
+          <div class="kpi-bs" id="kpi-ingresos-bs">Bs. 0,00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">GASTOS TOTALES</div>
+          <div class="kpi-usd expense" id="kpi-gastos-usd">$0.00</div>
+          <div class="kpi-bs" id="kpi-gastos-bs">Bs. 0,00</div>
         </div>
       </div>
 
       <div class="card">
-        <h2>🌿 Estado de Cultivos Activos</h2>
-        <div id="lotes-resumen-list" class="item-list">
-          <div class="item-row">
-            <div class="item-info">
-              <h4>Lote 1: Maíz</h4>
-              <p>Siembra: 12/10/2026 • Estado: Crecimiento</p>
-            </div>
-            <span class="badge" style="background-color: var(--primary);">Activo</span>
+        <h2>Resumen operativo</h2>
+        <div class="report-line"><span>Lotes activos</span><strong id="res-lotes">0</strong></div>
+        <div class="report-line"><span>Ítems en almacén</span><strong id="res-almacen">0</strong></div>
+        <div class="report-line"><span>Jornales registrados</span><strong id="res-jornales">0</strong></div>
+        <div class="report-line"><span>Socios</span><strong id="res-socios">0</strong></div>
+      </div>
+    </section>
+
+    <!-- LOTES -->
+    <section id="tab-lotes" class="tab-view">
+      <div class="card">
+        <h2>Nuevo lote</h2>
+        <div class="grid-2">
+          <div class="field"><label>Nombre</label><input id="lote-nombre" placeholder="Tomate Lote 1" /></div>
+          <div class="field"><label>Variedad / Cultivo</label><input id="lote-cultivo" placeholder="Shanty / Magnate" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Plantas / Área</label><input id="lote-area" placeholder="10,000 plantas" /></div>
+          <div class="field"><label>Fecha siembra</label><input type="date" id="lote-fecha" /></div>
+        </div>
+        <button class="btn-primary" onclick="agregarLote()">Guardar lote</button>
+      </div>
+      <div class="card"><h2>Lotes</h2><div id="lista-lotes"></div></div>
+    </section>
+
+    <!-- ALMACÉN -->
+    <section id="tab-almacen" class="tab-view">
+      <div class="card">
+        <h2>Nuevo insumo en almacén</h2>
+        <div class="grid-2">
+          <div class="field"><label>Insumo</label><input id="ins-nombre" placeholder="Hidrosoluble 20-20-20" /></div>
+          <div class="field"><label>Grupo / Ingrediente activo</label><input id="ins-grupo" placeholder="NPK / Fungicida" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Cantidad</label><input type="number" step="0.01" id="ins-cant" placeholder="25" /></div>
+          <div class="field"><label>Unidad</label><input id="ins-unidad" placeholder="kg / L / sacos" /></div>
+        </div>
+        <button class="btn-primary" onclick="agregarInsumo()">Guardar insumo</button>
+      </div>
+      <div class="card"><h2>Inventario</h2><div id="lista-almacen"></div></div>
+    </section>
+
+    <!-- TRATOS -->
+    <section id="tab-tratos" class="tab-view">
+      <div class="card">
+        <h2>Nuevo trato / aplicación</h2>
+        <div class="grid-2">
+          <div class="field"><label>Lote</label><select id="trato-lote"></select></div>
+          <div class="field"><label>Tratamiento</label><input id="trato-nombre" placeholder="Fertirriego / Control" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Dosis / Nota</label><input id="trato-nota" placeholder="pH 6.2, 2 kg/ha" /></div>
+          <div class="field"><label>Fecha</label><input type="date" id="trato-fecha" /></div>
+        </div>
+        <button class="btn-primary" onclick="agregarTrato()">Guardar trato</button>
+      </div>
+      <div class="card"><h2>Historial de tratos</h2><div id="lista-tratos"></div></div>
+    </section>
+
+    <!-- COSECHA -->
+    <section id="tab-cosecha" class="tab-view">
+      <div class="card">
+        <h2>Registrar cosecha</h2>
+        <div class="grid-2">
+          <div class="field"><label>Lote</label><select id="cos-lote"></select></div>
+          <div class="field"><label>Cantidad (kg / cestas)</label><input type="number" step="0.01" id="cos-cant" placeholder="450" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Merma / Descarte</label><input type="number" step="0.01" id="cos-merma" placeholder="0" /></div>
+          <div class="field"><label>Fecha</label><input type="date" id="cos-fecha" /></div>
+        </div>
+        <button class="btn-primary" onclick="agregarCosecha()">Guardar cosecha</button>
+      </div>
+      <div class="card"><h2>Cosechas</h2><div id="lista-cosecha"></div></div>
+    </section>
+
+    <!-- CAJA -->
+    <section id="tab-caja" class="tab-view">
+      <div class="card">
+        <h2>Movimiento de caja</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label>Tipo</label>
+            <select id="caja-tipo">
+              <option value="ingreso">Venta / Ingreso</option>
+              <option value="gasto">Compra / Gasto</option>
+            </select>
           </div>
-          <div class="item-row">
-            <div class="item-info">
-              <h4>Lote 2: Tomate</h4>
-              <p>Siembra: 05/11/2026 • Estado: Floración</p>
-            </div>
-            <span class="badge" style="background-color: var(--primary);">Activo</span>
-          </div>
+          <div class="field"><label>Lote</label><select id="caja-lote"></select></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Concepto</label><input id="caja-concepto" placeholder="Venta pimentón / Semilla" /></div>
+          <div class="field"><label>Monto USD ($)</label><input type="number" step="0.01" id="caja-usd" placeholder="100.00" /></div>
+        </div>
+        <button class="btn-primary" onclick="agregarCaja()">Registrar movimiento</button>
+      </div>
+      <div class="card"><h2>Movimientos</h2><div id="lista-caja"></div></div>
+    </section>
+
+    <!-- JORNALES -->
+    <section id="tab-jornales" class="tab-view">
+      <div class="card">
+        <h2>Registrar jornal</h2>
+        <div class="grid-2">
+          <div class="field"><label>Trabajador</label><input id="jor-nombre" placeholder="Nombre" /></div>
+          <div class="field"><label>Lote</label><select id="jor-lote"></select></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Monto USD ($)</label><input type="number" step="0.01" id="jor-monto" placeholder="12.00" /></div>
+          <div class="field"><label>Fecha</label><input type="date" id="jor-fecha" /></div>
+        </div>
+        <button class="btn-primary" onclick="agregarJornal()">Guardar jornal</button>
+      </div>
+      <div class="card"><h2>Jornales</h2><div id="lista-jornales"></div></div>
+    </section>
+
+    <!-- SOCIOS -->
+    <section id="tab-socios" class="tab-view">
+      <div class="card">
+        <h2>Agregar socio</h2>
+        <div class="grid-2">
+          <div class="field"><label>Nombre</label><input id="soc-nombre" placeholder="Socio" /></div>
+          <div class="field"><label>Participación (%)</label><input type="number" step="0.1" id="soc-pct" placeholder="50" /></div>
+        </div>
+        <button class="btn-primary" onclick="agregarSocio()">Guardar socio</button>
+      </div>
+      <div class="card"><h2>Socios y liquidación estimada</h2><div id="lista-socios"></div></div>
+    </section>
+
+    <!-- REPORTES -->
+    <section id="tab-reportes" class="tab-view">
+      <div class="card">
+        <h2>Balance del filtro actual</h2>
+        <div class="report-line"><span>Ingresos USD</span><strong id="rep-ing">$0.00</strong></div>
+        <div class="report-line"><span>Gastos caja + jornales USD</span><strong id="rep-gas">$0.00</strong></div>
+        <div class="report-line"><span>Utilidad neta USD</span><strong id="rep-neto">$0.00</strong></div>
+        <div class="report-line"><span>Utilidad neta Bs.</span><strong id="rep-neto-bs">Bs. 0,00</strong></div>
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button class="btn-soft" onclick="document.getElementById('import-file').click()">📥 Importar JSON</button>
+          <button class="btn-del" onclick="limpiarTodo()">🗑 Vaciar datos</button>
         </div>
       </div>
-    </div>
-
-    <!-- Pantalla 2: Registro de Cultivos -->
-    <div id="screen-cultivos" class="screen">
-      <div class="card">
-        <h2>🌱 Registrar Nuevo Cultivo</h2>
-        <form id="form-cultivo" onsubmit="agregarCultivo(event)">
-          <div class="form-group">
-            <label>Nombre del Lote / Sector</label>
-            <input type="text" id="cultivo-lote" placeholder="Ej. Lote Norte, Sector 3" required>
-          </div>
-          <div class="form-group">
-            <label>Tipo de Cultivo</label>
-            <input type="text" id="cultivo-tipo" placeholder="Ej. Maíz, Café, Tomate" required>
-          </div>
-          <div class="form-group">
-            <label>Fecha de Siembra</label>
-            <input type="date" id="cultivo-fecha" required>
-          </div>
-          <div class="form-group">
-            <label>Estado Inicial</label>
-            <select id="cultivo-estado">
-              <option value="Siembra">Siembra / Reciente</option>
-              <option value="Crecimiento">Crecimiento</option>
-              <option value="Floración">Floración</option>
-              <option value="Cosecha">Listo para Cosecha</option>
-            </select>
-          </div>
-          <button type="submit" class="btn">Guardar Cultivo</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>📋 Todos los Cultivos</h2>
-        <div id="lista-cultivos" class="item-list"></div>
-      </div>
-    </div>
-
-    <!-- Pantalla 3: Riego y Abono -->
-    <div id="screen-riego" class="screen">
-      <div class="card">
-        <h2>💧 Registrar Riego / Abono</h2>
-        <form id="form-riego" onsubmit="agregarRiego(event)">
-          <div class="form-group">
-            <label>Seleccionar Lote</label>
-            <select id="riego-lote">
-              <option value="Lote 1: Maíz">Lote 1: Maíz</option>
-              <option value="Lote 2: Tomate">Lote 2: Tomate</option>
-              <option value="Sector General">Sector General</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Tipo de Actividad</label>
-            <select id="riego-tipo">
-              <option value="Riego">Riego de Agua</option>
-              <option value="Abono">Fertilizante / Abono</option>
-              <option value="Fumigación">Fumigación / Control plagas</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Detalles / Producto (litros, cantidad, etc.)</label>
-            <input type="text" id="riego-detalles" placeholder="Ej. Riego por goteo 2 horas / Urea 10kg" required>
-          </div>
-          <button type="submit" class="btn" style="background-color: var(--info);">Registrar Actividad</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>📋 Historial de Tratamientos</h2>
-        <div id="lista-riego" class="item-list"></div>
-      </div>
-    </div>
-
-    <!-- Pantalla 4: Gastos y Caja -->
-    <div id="screen-gastos" class="screen">
-      <div class="card">
-        <h2>💰 Registrar Gasto / Costo</h2>
-        <form id="form-gasto" onsubmit="agregarGasto(event)">
-          <div class="form-group">
-            <label>Concepto del Gasto</label>
-            <input type="text" id="gasto-concepto" placeholder="Ej. Fertilizantes, Semillas, Combustible" required>
-          </div>
-          <div class="form-group">
-            <label>Monto ($)</label>
-            <input type="number" step="0.01" id="gasto-monto" placeholder="0.00" required>
-          </div>
-          <div class="form-group">
-            <label>Categoría</label>
-            <select id="gasto-categoria">
-              <option value="Insumos">Insumos (Semillas, fertilizantes)</option>
-              <option value="Mano de Obra">Mano de Obra / Jornales</option>
-              <option value="Combustible">Combustible / Maquinaria</option>
-              <option value="Otros">Otros</option>
-            </select>
-          </div>
-          <button type="submit" class="btn" style="background-color: var(--danger);">Guardar Gasto</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>📋 Registro de Gastos</h2>
-        <div id="lista-gastos" class="item-list"></div>
-      </div>
-    </div>
+    </section>
   </main>
 
-  <!-- Barra de Navegación Inferior -->
-  <nav>
-    <button class="nav-item active" onclick="switchScreen('inicio')">
-      <span class="icon">📊</span>
-      <span>Inicio</span>
-    </button>
-    <button class="nav-item" onclick="switchScreen('cultivos')">
-      <span class="icon">🌱</span>
-      <span>Cultivos</span>
-    </button>
-    <button class="nav-item" onclick="switchScreen('riego')">
-      <span class="icon">💧</span>
-      <span>Riego</span>
-    </button>
-    <button class="nav-item" onclick="switchScreen('gastos')">
-      <span class="icon">💰</span>
-      <span>Gastos</span>
-    </button>
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="inicio" onclick="irTab('inicio')"><span>🏠</span><span>Inicio</span></button>
+    <button class="nav-btn" data-tab="lotes" onclick="irTab('lotes')"><span>🌱</span><span>Lotes</span></button>
+    <button class="nav-btn" data-tab="almacen" onclick="irTab('almacen')"><span>📦</span><span>Almacén</span></button>
+    <button class="nav-btn" data-tab="tratos" onclick="irTab('tratos')"><span>🧪</span><span>Tratos</span></button>
+    <button class="nav-btn" data-tab="cosecha" onclick="irTab('cosecha')"><span>🧺</span><span>Cosecha</span></button>
+    <button class="nav-btn" data-tab="caja" onclick="irTab('caja')"><span>💰</span><span>Caja</span></button>
+    <button class="nav-btn" data-tab="jornales" onclick="irTab('jornales')"><span>👷</span><span>Jornales</span></button>
+    <button class="nav-btn" data-tab="socios" onclick="irTab('socios')"><span>🤝</span><span>Socios</span></button>
+    <button class="nav-btn" data-tab="reportes" onclick="irTab('reportes')"><span>📊</span><span>Reportes</span></button>
   </nav>
 
   <script>
-    // Variables de datos (almacenamiento local)
-    let cultivos = JSON.parse(localStorage.getItem('ac_cultivos')) || [
-      { lote: 'Lote 1', tipo: 'Maíz', fecha: '2026-10-12', estado: 'Crecimiento' },
-      { lote: 'Lote 2', tipo: 'Tomate', fecha: '2026-11-05', estado: 'Floración' }
-    ];
+    const KEY = 'agrocontrol_offline_v1';
+    const defaultState = () => ({
+      finca: 'Mi Finca',
+      tasa: 45,
+      lotes: [],
+      almacen: [],
+      tratos: [],
+      cosechas: [],
+      caja: [],
+      jornales: [],
+      socios: []
+    });
 
-    let riegos = JSON.parse(localStorage.getItem('ac_riegos')) || [
-      { lote: 'Lote 1: Maíz', tipo: 'Riego', detalles: 'Riego por goteo - 2 horas', fecha: 'Hoy' },
-      { lote: 'Lote 2: Tomate', tipo: 'Abono', detalles: 'Abono orgánico - 5 kg', fecha: 'Ayer' }
-    ];
+    let db = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultState();
 
-    let gastos = JSON.parse(localStorage.getItem('ac_gastos')) || [
-      { concepto: 'Semillas de Maíz', monto: 45.00, categoria: 'Insumos', fecha: '12/10/2026' },
-      { concepto: 'Fertilizante Urea', monto: 75.00, categoria: 'Insumos', fecha: '24/10/2026' }
-    ];
-
-    function startApp() {
-      document.getElementById('welcome-screen').style.display = 'none';
-      renderAll();
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(db));
+      renderTodo();
     }
 
-    function switchScreen(screenId) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-
-      document.getElementById('screen-' + screenId).classList.add('active');
-      event.currentTarget.classList.add('active');
+    function fmtBs(usd) {
+      const val = (usd || 0) * (db.tasa || 1);
+      return 'Bs. ' + val.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function renderAll() {
-      // Actualizar estadísticas de inicio
-      document.getElementById('stat-lotes').innerText = cultivos.length;
-      document.getElementById('stat-riego').innerText = riegos.length > 0 ? riegos[0].tipo : 'Ninguno';
-      let totalGastos = gastos.reduce((sum, g) => sum + parseFloat(g.monto), 0);
-      document.getElementById('stat-gastos').innerText = '$' + totalGastos.toFixed(2);
-
-      // Render Lotes Resumen
-      const resList = document.getElementById('lotes-resumen-list');
-      resList.innerHTML = cultivos.map(c => `
-        <div class="item-row">
-          <div class="item-info">
-            <h4>${c.lote}: ${c.tipo}</h4>
-            <p>Siembra: ${c.fecha} • Estado: ${c.estado}</p>
-          </div>
-          <span class="badge" style="background-color: var(--primary);">${c.estado}</span>
-        </div>
-      `).join('');
-
-      // Render Cultivos
-      const cultList = document.getElementById('lista-cultivos');
-      cultList.innerHTML = cultivos.map(c => `
-        <div class="item-row">
-          <div class="item-info">
-            <h4>${c.lote} — ${c.tipo}</h4>
-            <p>Fecha: ${c.fecha} • Estado: ${c.estado}</p>
-          </div>
-          <span class="badge" style="background-color: var(--primary);">${c.estado}</span>
-        </div>
-      `).join('');
-
-      // Render Riegos
-      const riegList = document.getElementById('lista-riego');
-      riegList.innerHTML = riegos.map(r => `
-        <div class="item-row" style="border-left-color: var(--info);">
-          <div class="item-info">
-            <h4>${r.lote}</h4>
-            <p>${r.detalles} • ${r.fecha}</p>
-          </div>
-          <span class="badge badge-riego">${r.tipo}</span>
-        </div>
-      `).join('');
-
-      // Render Gastos
-      const gastList = document.getElementById('lista-gastos');
-      gastList.innerHTML = gastos.map(g => `
-        <div class="item-row" style="border-left-color: var(--danger);">
-          <div class="item-info">
-            <h4>${g.concepto}</h4>
-            <p>${g.categoria} • ${g.fecha}</p>
-          </div>
-          <span class="badge badge-gasto">$${parseFloat(g.monto).toFixed(2)}</span>
-        </div>
-      `).join('');
+    function fmtUsd(usd) {
+      return '$' + (usd || 0).toFixed(2);
     }
 
-    function agregarCultivo(e) {
-      e.preventDefault();
-      const lote = document.getElementById('cultivo-lote').value;
-      const tipo = document.getElementById('cultivo-tipo').value;
-      const fecha = document.getElementById('cultivo-fecha').value;
-      const estado = document.getElementById('cultivo-estado').value;
-
-      cultivos.unshift({ lote, tipo, fecha, estado });
-      localStorage.setItem('ac_cultivos', JSON.stringify(cultivos));
-      document.getElementById('form-cultivo').reset();
-      renderAll();
-      alert('¡Cultivo registrado con éxito!');
+    function irTab(tab) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+      document.getElementById('tab-' + tab).classList.add('active');
     }
 
-    function agregarRiego(e) {
-      e.preventDefault();
-      const lote = document.getElementById('riego-lote').value;
-      const tipo = document.getElementById('riego-tipo').value;
-      const detalles = document.getElementById('riego-detalles').value;
-
-      riegos.unshift({ lote, tipo, detalles, fecha: 'Hoy' });
-      localStorage.setItem('ac_riegos', JSON.stringify(riegos));
-      document.getElementById('form-riego').reset();
-      renderAll();
-      alert('¡Actividad registrada con éxito!');
+    function editarFinca() {
+      const nuevo = prompt('Nombre de la finca:', db.finca);
+      if (nuevo && nuevo.trim()) { db.finca = nuevo.trim(); save(); }
     }
 
-    function agregarGasto(e) {
-      e.preventDefault();
-      const concepto = document.getElementById('gasto-concepto').value;
-      const monto = document.getElementById('gasto-monto').value;
-      const categoria = document.getElementById('gasto-categoria').value;
-
-      gastos.unshift({ concepto, monto, categoria, fecha: 'Hoy' });
-      localStorage.setItem('ac_gastos', JSON.stringify(gastos));
-      document.getElementById('form-gasto').reset();
-      renderAll();
-      alert('¡Gasto registrado con éxito!');
+    function cambiarTasa(val) {
+      const n = parseFloat(val);
+      if (!isNaN(n) && n > 0) { db.tasa = n; save(); }
     }
 
-    // Inicializar
-    renderAll();
+    function loteNombre(id) {
+      if (!id || id === 'GENERAL') return 'General';
+      const l = db.lotes.find(x => x.id === id);
+      return l ? l.nombre : 'General';
+    }
+
+    function agregarLote() {
+      const nombre = document.getElementById('lote-nombre').value.trim();
+      if (!nombre) return alert('Indica el nombre del lote');
+      db.lotes.push({
+        id: 'L' + Date.now(),
+        nombre,
+        cultivo: document.getElementById('lote-cultivo').value.trim(),
+        area: document.getElementById('lote-area').value.trim(),
+        fecha: document.getElementById('lote-fecha').value || new Date().toISOString().slice(0,10)
+      });
+      ['lote-nombre','lote-cultivo','lote-area'].forEach(id => document.getElementById(id).value = '');
+      save();
+    }
+
+    function agregarInsumo() {
+      const nombre = document.getElementById('ins-nombre').value.trim();
+      const cant = parseFloat(document.getElementById('ins-cant').value) || 0;
+      if (!nombre) return alert('Indica el insumo');
+      db.almacen.push({
+        id: 'I' + Date.now(),
+        nombre,
+        grupo: document.getElementById('ins-grupo').value.trim() || 'General',
+        cant,
+        unidad: document.getElementById('ins-unidad').value.trim() || 'und'
+      });
+      ['ins-nombre','ins-grupo','ins-cant','ins-unidad'].forEach(id => document.getElementById(id).value = '');
+      save();
+    }
+
+    function agregarTrato() {
+      const nombre = document.getElementById('trato-nombre').value.trim();
+      if (!nombre) return alert('Indica el tratamiento');
+      db.tratos.push({
+        id: 'T' + Date.now(),
+        loteId: document.getElementById('trato-lote').value,
+        nombre,
+        nota: document.getElementById('trato-nota').value.trim(),
+        fecha: document.getElementById('trato-fecha').value || new Date().toISOString().slice(0,10)
+      });
+      ['trato-nombre','trato-nota'].forEach(id => document.getElementById(id).value = '');
+      save();
+    }
+
+    function agregarCosecha() {
+      const cant = parseFloat(document.getElementById('cos-cant').value) || 0;
+      if (cant <= 0) return alert('Indica la cantidad cosechada');
+      db.cosechas.push({
+        id: 'C' + Date.now(),
+        loteId: document.getElementById('cos-lote').value,
+        cant,
+        merma: parseFloat(document.getElementById('cos-merma').value) || 0,
+        fecha: document.getElementById('cos-fecha').value || new Date().toISOString().slice(0,10)
+      });
+      ['cos-cant','cos-merma'].forEach(id => document.getElementById(id).value = '');
+      save();
+    }
+
+    function agregarCaja() {
+      const concepto = document.getElementById('caja-concepto').value.trim();
+      const usd = parseFloat(document.getElementById('caja-usd').value) || 0;
+      if (!concepto || usd <= 0) return alert('Completa concepto y monto');
+      db.caja.push({
+        id: 'M' + Date.now(),
+        tipo: document.getElementById('caja-tipo').value,
+        loteId: document.getElementById('caja-lote').value,
+        concepto,
+        usd
+      });
+      ['caja-concepto','caja-usd'].forEach(id => document.getElementById(id).value = '');
+      save();
+    }
+
+    function agregarJornal() {
+      const nombre = document.getElementById('jor-nombre').value.trim();
+      const monto = parseFloat(document.getElementById('jor-monto').value) || 0;
+      if (!nombre || monto <= 0) return alert('Completa trabajador y monto');
+      db.jornales.push({
+        id: 'J' + Date.now(),
+        nombre,
+        loteId: document.getElementById('jor-lote').value,
+        monto,
+        fecha: document.getElementById('jor-fecha').value || new Date().toISOString().slice(0,10)
+      });
+      ['jor-nombre','jor-monto'].forEach(id => document.getElementById(id).value = '');
+      save();
+    }
+
+    function agregarSocio() {
+      const nombre = document.getElementById('soc-nombre').value.trim();
+      const pct = parseFloat(document.getElementById('soc-pct').value) || 0;
+      if (!nombre) return alert('Indica el nombre del socio');
+      db.socios.push({ id: 'S' + Date.now(), nombre, pct });
+      ['soc-nombre','soc-pct'].forEach(id => document.getElementById(id).value = '');
+      save();
+    }
+
+    function borrar(coleccion, id) {
+      db[coleccion] = db[coleccion].filter(x => x.id !== id);
+      save();
+    }
+
+    function cargarEjemplo() {
+      if (!confirm('¿Cargar datos de demostración?')) return;
+      db.lotes = [{ id: 'L1', nombre: 'Tomate Lote 1', cultivo: 'Shanty', area: '10,000 plantas', fecha: '2026-11-05' }];
+      db.almacen = [{ id: 'I1', nombre: 'Hidrosoluble 20-20-20', grupo: 'NPK', cant: 50, unidad: 'kg' }];
+      db.caja = [
+        { id: 'M1', tipo: 'gasto', loteId: 'L1', concepto: 'Semilla y sustrato', usd: 180 },
+        { id: 'M2', tipo: 'ingreso', loteId: 'L1', concepto: 'Venta parcial', usd: 420 }
+      ];
+      db.jornales = [{ id: 'J1', nombre: 'Iván', loteId: 'L1', monto: 25, fecha: '2026-12-20' }];
+      db.socios = [{ id: 'S1', nombre: 'Socio Principal', pct: 100 }];
+      save();
+    }
+
+    function exportarRespaldo() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'agrocontrol-respaldo.json';
+      a.click();
+    }
+
+    function importarRespaldo(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          db = { ...defaultState(), ...JSON.parse(reader.result) };
+          save();
+          alert('Respaldo importado.');
+        } catch { alert('Archivo JSON inválido.'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function limpiarTodo() {
+      if (confirm('¿Borrar todos los registros y dejar la app en cero?')) {
+        db = defaultState();
+        save();
+      }
+    }
+
+    function renderSelects() {
+      const filtro = document.getElementById('filtro-lote');
+      const actual = filtro.value;
+      filtro.innerHTML = '<option value="ALL">Todos</option>' +
+        db.lotes.map(l => `<option value="${l.id}">${l.nombre}</option>`).join('');
+      if ([...filtro.options].some(o => o.value === actual)) filtro.value = actual;
+
+      const opts = '<option value="GENERAL">General</option>' +
+        db.lotes.map(l => `<option value="${l.id}">${l.nombre}</option>`).join('');
+      ['trato-lote','cos-lote','caja-lote','jor-lote'].forEach(id => {
+        document.getElementById(id).innerHTML = opts;
+      });
+    }
+
+    function renderTodo() {
+      document.getElementById('nombre-finca').textContent = db.finca;
+      document.getElementById('tasa-usd').value = db.tasa;
+      renderSelects();
+
+      const f = document.getElementById('filtro-lote').value;
+      const matchLote = x => f === 'ALL' || x.loteId === f;
+
+      const ingresos = db.caja.filter(x => x.tipo === 'ingreso' && matchLote(x)).reduce((s, x) => s + x.usd, 0);
+      const gastosCaja = db.caja.filter(x => x.tipo === 'gasto' && matchLote(x)).reduce((s, x) => s + x.usd, 0);
+      const gastosJornales = db.jornales.filter(matchLote).reduce((s, x) => s + x.monto, 0);
+      const gastosTotales = gastosCaja + gastosJornales;
+      const neto = ingresos - gastosTotales;
+
+      const labelFiltro = f === 'ALL' ? 'TODOS' : loteNombre(f).toUpperCase();
+      document.getElementById('label-ingresos').textContent = `INGRESOS (${labelFiltro})`;
+      document.getElementById('kpi-ingresos-usd').textContent = fmtUsd(ingresos);
+      document.getElementById('kpi-ingresos-bs').textContent = fmtBs(ingresos);
+      document.getElementById('kpi-gastos-usd').textContent = fmtUsd(gastosTotales);
+      document.getElementById('kpi-gastos-bs').textContent = fmtBs(gastosTotales);
+
+      document.getElementById('res-lotes').textContent = db.lotes.length;
+      document.getElementById('res-almacen').textContent = db.almacen.length;
+      document.getElementById('res-jornales').textContent = db.jornales.length;
+      document.getElementById('res-socios').textContent = db.socios.length;
+
+      document.getElementById('rep-ing').textContent = fmtUsd(ingresos);
+      document.getElementById('rep-gas').textContent = fmtUsd(gastosTotales);
+      document.getElementById('rep-neto').textContent = fmtUsd(neto);
+      document.getElementById('rep-neto-bs').textContent = fmtBs(neto);
+
+      const paint = (id, arr, tpl, emptyMsg) => {
+        const el = document.getElementById(id);
+        el.innerHTML = arr.length ? arr.map(tpl).join('') : `<div class="empty">${emptyMsg}</div>`;
+      };
+
+      paint('lista-lotes', db.lotes, l => `
+        <div class="list-item"><div><div class="item-title">${l.nombre}</div><div class="item-sub">${l.cultivo || 'Cultivo'} • ${l.area || 'Sin área'} • ${l.fecha}</div></div>
+        <button class="btn-del" onclick="borrar('lotes','${l.id}')">✕</button></div>`, 'Sin lotes registrados.');
+
+      paint('lista-almacen', db.almacen, i => `
+        <div class="list-item"><div><div class="item-title">${i.nombre}</div><div class="item-sub">${i.grupo} • ${i.cant} ${i.unidad}</div></div>
+        <button class="btn-del" onclick="borrar('almacen','${i.id}')">✕</button></div>`, 'Almacén vacío.');
+
+      paint('lista-tratos', db.tratos.filter(matchLote), t => `
+        <div class="list-item"><div><div class="item-title">${t.nombre} (${loteNombre(t.loteId)})</div><div class="item-sub">${t.nota || ''} • ${t.fecha}</div></div>
+        <button class="btn-del" onclick="borrar('tratos','${t.id}')">✕</button></div>`, 'Sin tratos registrados.');
+
+      paint('lista-cosecha', db.cosechas.filter(matchLote), c => `
+        <div class="list-item"><div><div class="item-title">${loteNombre(c.loteId)}: ${c.cant}</div><div class="item-sub">Merma: ${c.merma} • ${c.fecha}</div></div>
+        <button class="btn-del" onclick="borrar('cosechas','${c.id}')">✕</button></div>`, 'Sin cosechas registradas.');
+
+      paint('lista-caja', db.caja.filter(matchLote), m => `
+        <div class="list-item"><div><div class="item-title">${m.tipo === 'ingreso' ? '➕' : '➖'} ${m.concepto} (${fmtUsd(m.usd)})</div><div class="item-sub">${loteNombre(m.loteId)} • ${fmtBs(m.usd)}</div></div>
+        <button class="btn-del" onclick="borrar('caja','${m.id}')">✕</button></div>`, 'Sin movimientos en caja.');
+
+      paint('lista-jornales', db.jornales.filter(matchLote), j => `
+        <div class="list-item"><div><div class="item-title">${j.nombre} (${fmtUsd(j.monto)})</div><div class="item-sub">${loteNombre(j.loteId)} • ${j.fecha}</div></div>
+        <button class="btn-del" onclick="borrar('jornales','${j.id}')">✕</button></div>`, 'Sin jornales registrados.');
+
+      paint('lista-socios', db.socios, s => `
+        <div class="list-item"><div><div class="item-title">${s.nombre} (${s.pct}%)</div><div class="item-sub">Estimado neto: ${fmtUsd(neto * (s.pct / 100))}</div></div>
+        <button class="btn-del" onclick="borrar('socios','${s.id}')">✕</button></div>`, 'Sin socios registrados.');
+    }
+
+    renderTodo();
   </script>
 </body>
 </html>
