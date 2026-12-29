@@ -179,7 +179,7 @@
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
         <strong style="font-size:0.82rem;color:var(--muted);">MOVIMIENTOS DE CAJA</strong>
-        <button class="btn-soft" onclick="exportarCajaPDF()">📄 Balance Caja</button>
+        <button class="btn-soft" onclick="exportarCajaPDF()">📊 Balance Caja</button>
       </div>
       <div id="lista-caja"></div>
     </section>
@@ -223,7 +223,7 @@
         <div class="line"><span>Almacén</span><strong id="r-alm">$0.00</strong></div>
         <div class="actions-2" style="margin-top:14px;margin-bottom:0;">
           <button class="btn-soft" style="padding:12px;" onclick="compartirWhatsApp()">📱 Compartir WhatsApp</button>
-          <button class="btn btn-g" onclick="exportarCajaPDF()">📄 Balance Caja</button>
+          <button class="btn btn-g" onclick="exportarCajaPDF()">📊 Balance Caja</button>
         </div>
       </div>
     </section>
@@ -340,10 +340,11 @@
   <div class="modal-bg" id="m-balance-caja"><div class="modal">
     <div class="modal-head"><h3>Balance de Caja (USD)</h3><button class="btn-soft" onclick="closeModal('m-balance-caja')">✕</button></div>
     <div class="field"><textarea id="balance-caja-texto" rows="12" readonly style="font-size:0.82rem;line-height:1.45;"></textarea></div>
-    <div class="actions" style="margin-bottom:0;">
+    <div class="actions-2" style="margin-bottom:0;">
       <button class="btn btn-g" onclick="copiarBalanceCaja()">📋 Copiar</button>
       <button class="btn btn-n" onclick="compartirBalanceWhatsApp()">💬 WhatsApp</button>
-      <button class="btn btn-a" onclick="compartirBalancePDF()">📄 PDF</button>
+      <button class="btn btn-a" onclick="exportarBalanceExcel()">📊 Excel (.csv)</button>
+      <button class="btn btn-soft" style="padding:11px 12px;font-weight:800;" onclick="compartirBalancePDF()">📄 PDF</button>
     </div>
   </div></div>
 
@@ -495,6 +496,71 @@
         openModal('m-balance-caja');
       };
 
+      window.exportarBalanceExcel = async () => {
+        const f = $('filtro-lote')?.value || 'ALL';
+        const m = x => f === 'ALL' || (x?.loteId || 'GENERAL') === f;
+        const cajaF = arr('caja').filter(m);
+        const rows = cajaF.filter(x => cajaFilter === 'ALL' || x.kind === cajaFilter);
+
+        const ventas = sum(cajaF.filter(x => x.kind === 'venta'));
+        const aportes = sum(cajaF.filter(x => x.kind === 'aporte'));
+        const insumos = sum(cajaF.filter(x => x.kind === 'insumo'));
+        const gastos = sum(cajaF.filter(x => x.kind === 'gasto'));
+        const jornales = sum(arr('jornales').filter(m));
+        const entradas = ventas + aportes;
+        const salidas = insumos + gastos + jornales;
+        const balance = entradas - salidas;
+
+        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [
+          ['Finca', db.finca, 'Fecha', hoy(), 'Lote', f === 'ALL' ? 'Todos' : loteNom(f)].map(esc).join(';'),
+          ['Entradas USD', entradas.toFixed(2), 'Salidas USD', (-salidas).toFixed(2), 'Balance Neto USD', balance.toFixed(2)].map(esc).join(';'),
+          ['Ventas USD', ventas.toFixed(2), 'Aportes USD', aportes.toFixed(2), 'Insumos USD', (-insumos).toFixed(2), 'Gastos USD', (-gastos).toFixed(2), 'Jornales USD', (-jornales).toFixed(2)].map(esc).join(';'),
+          '',
+          ['Fecha', 'Lote', 'Tipo', 'Detalle', 'Socio', 'Monto_USD'].map(esc).join(';')
+        ];
+
+        for (const x of rows) {
+          const signo = (x.kind === 'venta' || x.kind === 'aporte') ? 1 : -1;
+          lines.push([
+            x.fecha || '',
+            loteNom(x.loteId),
+            x.kind || '',
+            x.desc || '',
+            x.socio || '',
+            (signo * num(x.usd)).toFixed(2)
+          ].map(esc).join(';'));
+        }
+
+        const csv = '\uFEFF' + lines.join('\r\n');
+        const filename = `balance-caja-${hoy()}.csv`;
+
+        try {
+          const file = new File([csv], filename, { type: 'text/csv;charset=utf-8;' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: 'Balance de Caja Excel' });
+            return;
+          }
+        } catch (err) {
+          if (err?.name === 'AbortError') return;
+        }
+
+        try {
+          const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+          alert('CSV listo para Excel (si no aparece en Descargas, usa Copiar o WhatsApp).');
+        } catch (_) {
+          if ($('balance-caja-texto')) $('balance-caja-texto').value = csv;
+          alert('No se pudo exportar archivo; quedó el CSV en pantalla para copiar.');
+        }
+      };
+
       window.copiarBalanceCaja = async () => {
         const txt = $('balance-caja-texto')?.value || ultimoBalanceTexto || '';
         if (!txt) return;
@@ -528,7 +594,7 @@
         } catch (err) {
           if (err?.name === 'AbortError') return;
         }
-        alert('Este APK no permite compartir archivos PDF directo. Usa Copiar o WhatsApp.');
+        alert('Este APK no permite compartir archivos PDF directo. Usa Excel (.csv), Copiar o WhatsApp.');
       };
 
       window.toggleSocioBox = pfx => {
