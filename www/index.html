@@ -5,81 +5,555 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>AgroControl</title>
   <style>
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #121212;
-      color: #ffffff;
+    :root {
+      --bg-primary: #121212;
+      --bg-surface: #1e1e1e;
+      --bg-card: #252525;
+      --primary: #4CAF50;
+      --primary-dark: #388E3C;
+      --accent: #8BC34A;
+      --text: #ffffff;
+      --text-muted: #b0bec5;
+      --danger: #ef5350;
+      --warning: #ffb74d;
+      --info: #29b6f6;
+    }
+    * {
+      box-sizing: border-box;
       margin: 0;
-      padding: 24px;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Pantalla de Bienvenida */
+    #welcome-screen {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--bg-primary);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
+      z-index: 1000;
+      padding: 24px;
       text-align: center;
-      box-sizing: border-box;
     }
-    .container {
-      max-width: 500px;
-      width: 100%;
+    .welcome-logo {
+      font-size: 4rem;
+      margin-bottom: 16px;
     }
-    h1 {
-      color: #4CAF50;
+    .welcome-title {
       font-size: 2.2rem;
+      color: var(--primary);
       margin-bottom: 8px;
     }
-    p {
-      color: #b0bec5;
-      font-size: 1.1rem;
-      margin-top: 0;
-      margin-bottom: 30px;
+    .welcome-subtitle {
+      color: var(--text-muted);
+      margin-bottom: 32px;
     }
-    .card {
-      background: #1e1e1e;
-      border: 1px solid #333333;
-      border-radius: 12px;
-      padding: 24px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-    }
-    .badge {
-      display: inline-block;
-      background-color: #2e7d32;
-      color: #ffffff;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-weight: bold;
-      font-size: 0.85rem;
-      margin-bottom: 12px;
-    }
-    .btn {
-      background-color: #4CAF50;
+    .welcome-btn {
+      background-color: var(--primary);
       color: white;
       border: none;
-      padding: 12px 24px;
+      padding: 14px 40px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 25px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+    }
+
+    /* Barra Superior */
+    header {
+      background-color: var(--bg-surface);
+      padding: 16px;
+      text-align: center;
+      border-bottom: 1px solid #333;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Contenedor Principal de Pantallas */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      padding-bottom: 80px; /* Espacio para el menú inferior */
+    }
+
+    .screen {
+      display: none;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    /* Tarjetas y Estilos */
+    .card {
+      background-color: var(--bg-surface);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid #333;
+    }
+    h2 {
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stat-box {
+      background-color: var(--bg-card);
+      padding: 14px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .stat-box .num {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+
+    /* Formularios */
+    .form-group {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      background-color: var(--bg-card);
+      border: 1px solid #444;
+      border-radius: 6px;
+      color: white;
+      font-size: 1rem;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+    .btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px;
       font-size: 1rem;
       font-weight: bold;
       border-radius: 8px;
-      cursor: pointer;
       width: 100%;
-      box-sizing: border-box;
+      cursor: pointer;
+      margin-top: 8px;
     }
     .btn:active {
-      background-color: #388E3C;
+      background-color: var(--primary-dark);
+    }
+
+    /* Listas de Registros */
+    .item-list {
+      margin-top: 12px;
+    }
+    .item-row {
+      background-color: var(--bg-card);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 4px solid var(--primary);
+    }
+    .item-info h4 {
+      font-size: 1rem;
+    }
+    .item-info p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+    .badge-riego { background-color: var(--info); color: white; }
+    .badge-gasto { background-color: var(--danger); color: white; }
+
+    /* Barra de Navegación Inferior */
+    nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 65px;
+      background-color: var(--bg-surface);
+      border-top: 1px solid #333;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.75rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      flex: 1;
+      height: 100%;
+      justify-content: center;
+    }
+    .nav-item .icon {
+      font-size: 1.4rem;
+      margin-bottom: 2px;
+    }
+    .nav-item.active {
+      color: var(--primary);
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="badge">AgroControl v1.0.0</div>
-    <h1>AgroControl</h1>
-    <p>Sistema de Gestión Agrícola</p>
 
-    <div class="card">
-      <p style="margin: 0; font-size: 1rem;">¡Aplicación instalada y lista para trabajar en el campo!</p>
+  <!-- Pantalla de Bienvenida -->
+  <div id="welcome-screen">
+    <div class="welcome-logo">🌾</div>
+    <h1 class="welcome-title">AgroControl</h1>
+    <p class="welcome-subtitle">Gestión Agrícola y Control de Cultivos</p>
+    <button class="welcome-btn" onclick="startApp()">Ingresar al Sistema</button>
+  </div>
+
+  <!-- Barra Superior -->
+  <header>
+    <span>🌾 AgroControl</span>
+    <span style="font-size: 0.85rem; color: #888;">v1.1</span>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main>
+    <!-- Pantalla 1: Inicio / Resumen -->
+    <div id="screen-inicio" class="screen active">
+      <div class="card">
+        <h2>📊 Resumen del Campo</h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div>Lotes Registrados</div>
+            <div id="stat-lotes" class="num">3</div>
+          </div>
+          <div class="stat-box">
+            <div>Tareas Pendientes</div>
+            <div class="num" style="color: var(--warning);">2</div>
+          </div>
+          <div class="stat-box">
+            <div>Último Riego</div>
+            <div id="stat-riego" class="num" style="font-size: 1rem; color: var(--info);">Hoy</div>
+          </div>
+          <div class="stat-box">
+            <div>Gastos del Mes</div>
+            <div id="stat-gastos" class="num" style="color: var(--danger);">$120</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🌿 Estado de Cultivos Activos</h2>
+        <div id="lotes-resumen-list" class="item-list">
+          <div class="item-row">
+            <div class="item-info">
+              <h4>Lote 1: Maíz</h4>
+              <p>Siembra: 12/10/2026 • Estado: Crecimiento</p>
+            </div>
+            <span class="badge" style="background-color: var(--primary);">Activo</span>
+          </div>
+          <div class="item-row">
+            <div class="item-info">
+              <h4>Lote 2: Tomate</h4>
+              <p>Siembra: 05/11/2026 • Estado: Floración</p>
+            </div>
+            <span class="badge" style="background-color: var(--primary);">Activo</span>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <button class="btn" onclick="alert('¡AgroControl iniciado correctamente!')">Iniciar</button>
-  </div>
+    <!-- Pantalla 2: Registro de Cultivos -->
+    <div id="screen-cultivos" class="screen">
+      <div class="card">
+        <h2>🌱 Registrar Nuevo Cultivo</h2>
+        <form id="form-cultivo" onsubmit="agregarCultivo(event)">
+          <div class="form-group">
+            <label>Nombre del Lote / Sector</label>
+            <input type="text" id="cultivo-lote" placeholder="Ej. Lote Norte, Sector 3" required>
+          </div>
+          <div class="form-group">
+            <label>Tipo de Cultivo</label>
+            <input type="text" id="cultivo-tipo" placeholder="Ej. Maíz, Café, Tomate" required>
+          </div>
+          <div class="form-group">
+            <label>Fecha de Siembra</label>
+            <input type="date" id="cultivo-fecha" required>
+          </div>
+          <div class="form-group">
+            <label>Estado Inicial</label>
+            <select id="cultivo-estado">
+              <option value="Siembra">Siembra / Reciente</option>
+              <option value="Crecimiento">Crecimiento</option>
+              <option value="Floración">Floración</option>
+              <option value="Cosecha">Listo para Cosecha</option>
+            </select>
+          </div>
+          <button type="submit" class="btn">Guardar Cultivo</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>📋 Todos los Cultivos</h2>
+        <div id="lista-cultivos" class="item-list"></div>
+      </div>
+    </div>
+
+    <!-- Pantalla 3: Riego y Abono -->
+    <div id="screen-riego" class="screen">
+      <div class="card">
+        <h2>💧 Registrar Riego / Abono</h2>
+        <form id="form-riego" onsubmit="agregarRiego(event)">
+          <div class="form-group">
+            <label>Seleccionar Lote</label>
+            <select id="riego-lote">
+              <option value="Lote 1: Maíz">Lote 1: Maíz</option>
+              <option value="Lote 2: Tomate">Lote 2: Tomate</option>
+              <option value="Sector General">Sector General</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tipo de Actividad</label>
+            <select id="riego-tipo">
+              <option value="Riego">Riego de Agua</option>
+              <option value="Abono">Fertilizante / Abono</option>
+              <option value="Fumigación">Fumigación / Control plagas</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Detalles / Producto (litros, cantidad, etc.)</label>
+            <input type="text" id="riego-detalles" placeholder="Ej. Riego por goteo 2 horas / Urea 10kg" required>
+          </div>
+          <button type="submit" class="btn" style="background-color: var(--info);">Registrar Actividad</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>📋 Historial de Tratamientos</h2>
+        <div id="lista-riego" class="item-list"></div>
+      </div>
+    </div>
+
+    <!-- Pantalla 4: Gastos y Caja -->
+    <div id="screen-gastos" class="screen">
+      <div class="card">
+        <h2>💰 Registrar Gasto / Costo</h2>
+        <form id="form-gasto" onsubmit="agregarGasto(event)">
+          <div class="form-group">
+            <label>Concepto del Gasto</label>
+            <input type="text" id="gasto-concepto" placeholder="Ej. Fertilizantes, Semillas, Combustible" required>
+          </div>
+          <div class="form-group">
+            <label>Monto ($)</label>
+            <input type="number" step="0.01" id="gasto-monto" placeholder="0.00" required>
+          </div>
+          <div class="form-group">
+            <label>Categoría</label>
+            <select id="gasto-categoria">
+              <option value="Insumos">Insumos (Semillas, fertilizantes)</option>
+              <option value="Mano de Obra">Mano de Obra / Jornales</option>
+              <option value="Combustible">Combustible / Maquinaria</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+          <button type="submit" class="btn" style="background-color: var(--danger);">Guardar Gasto</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>📋 Registro de Gastos</h2>
+        <div id="lista-gastos" class="item-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Barra de Navegación Inferior -->
+  <nav>
+    <button class="nav-item active" onclick="switchScreen('inicio')">
+      <span class="icon">📊</span>
+      <span>Inicio</span>
+    </button>
+    <button class="nav-item" onclick="switchScreen('cultivos')">
+      <span class="icon">🌱</span>
+      <span>Cultivos</span>
+    </button>
+    <button class="nav-item" onclick="switchScreen('riego')">
+      <span class="icon">💧</span>
+      <span>Riego</span>
+    </button>
+    <button class="nav-item" onclick="switchScreen('gastos')">
+      <span class="icon">💰</span>
+      <span>Gastos</span>
+    </button>
+  </nav>
+
+  <script>
+    // Variables de datos (almacenamiento local)
+    let cultivos = JSON.parse(localStorage.getItem('ac_cultivos')) || [
+      { lote: 'Lote 1', tipo: 'Maíz', fecha: '2026-10-12', estado: 'Crecimiento' },
+      { lote: 'Lote 2', tipo: 'Tomate', fecha: '2026-11-05', estado: 'Floración' }
+    ];
+
+    let riegos = JSON.parse(localStorage.getItem('ac_riegos')) || [
+      { lote: 'Lote 1: Maíz', tipo: 'Riego', detalles: 'Riego por goteo - 2 horas', fecha: 'Hoy' },
+      { lote: 'Lote 2: Tomate', tipo: 'Abono', detalles: 'Abono orgánico - 5 kg', fecha: 'Ayer' }
+    ];
+
+    let gastos = JSON.parse(localStorage.getItem('ac_gastos')) || [
+      { concepto: 'Semillas de Maíz', monto: 45.00, categoria: 'Insumos', fecha: '12/10/2026' },
+      { concepto: 'Fertilizante Urea', monto: 75.00, categoria: 'Insumos', fecha: '24/10/2026' }
+    ];
+
+    function startApp() {
+      document.getElementById('welcome-screen').style.display = 'none';
+      renderAll();
+    }
+
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+      document.getElementById('screen-' + screenId).classList.add('active');
+      event.currentTarget.classList.add('active');
+    }
+
+    function renderAll() {
+      // Actualizar estadísticas de inicio
+      document.getElementById('stat-lotes').innerText = cultivos.length;
+      document.getElementById('stat-riego').innerText = riegos.length > 0 ? riegos[0].tipo : 'Ninguno';
+      let totalGastos = gastos.reduce((sum, g) => sum + parseFloat(g.monto), 0);
+      document.getElementById('stat-gastos').innerText = '$' + totalGastos.toFixed(2);
+
+      // Render Lotes Resumen
+      const resList = document.getElementById('lotes-resumen-list');
+      resList.innerHTML = cultivos.map(c => `
+        <div class="item-row">
+          <div class="item-info">
+            <h4>${c.lote}: ${c.tipo}</h4>
+            <p>Siembra: ${c.fecha} • Estado: ${c.estado}</p>
+          </div>
+          <span class="badge" style="background-color: var(--primary);">${c.estado}</span>
+        </div>
+      `).join('');
+
+      // Render Cultivos
+      const cultList = document.getElementById('lista-cultivos');
+      cultList.innerHTML = cultivos.map(c => `
+        <div class="item-row">
+          <div class="item-info">
+            <h4>${c.lote} — ${c.tipo}</h4>
+            <p>Fecha: ${c.fecha} • Estado: ${c.estado}</p>
+          </div>
+          <span class="badge" style="background-color: var(--primary);">${c.estado}</span>
+        </div>
+      `).join('');
+
+      // Render Riegos
+      const riegList = document.getElementById('lista-riego');
+      riegList.innerHTML = riegos.map(r => `
+        <div class="item-row" style="border-left-color: var(--info);">
+          <div class="item-info">
+            <h4>${r.lote}</h4>
+            <p>${r.detalles} • ${r.fecha}</p>
+          </div>
+          <span class="badge badge-riego">${r.tipo}</span>
+        </div>
+      `).join('');
+
+      // Render Gastos
+      const gastList = document.getElementById('lista-gastos');
+      gastList.innerHTML = gastos.map(g => `
+        <div class="item-row" style="border-left-color: var(--danger);">
+          <div class="item-info">
+            <h4>${g.concepto}</h4>
+            <p>${g.categoria} • ${g.fecha}</p>
+          </div>
+          <span class="badge badge-gasto">$${parseFloat(g.monto).toFixed(2)}</span>
+        </div>
+      `).join('');
+    }
+
+    function agregarCultivo(e) {
+      e.preventDefault();
+      const lote = document.getElementById('cultivo-lote').value;
+      const tipo = document.getElementById('cultivo-tipo').value;
+      const fecha = document.getElementById('cultivo-fecha').value;
+      const estado = document.getElementById('cultivo-estado').value;
+
+      cultivos.unshift({ lote, tipo, fecha, estado });
+      localStorage.setItem('ac_cultivos', JSON.stringify(cultivos));
+      document.getElementById('form-cultivo').reset();
+      renderAll();
+      alert('¡Cultivo registrado con éxito!');
+    }
+
+    function agregarRiego(e) {
+      e.preventDefault();
+      const lote = document.getElementById('riego-lote').value;
+      const tipo = document.getElementById('riego-tipo').value;
+      const detalles = document.getElementById('riego-detalles').value;
+
+      riegos.unshift({ lote, tipo, detalles, fecha: 'Hoy' });
+      localStorage.setItem('ac_riegos', JSON.stringify(riegos));
+      document.getElementById('form-riego').reset();
+      renderAll();
+      alert('¡Actividad registrada con éxito!');
+    }
+
+    function agregarGasto(e) {
+      e.preventDefault();
+      const concepto = document.getElementById('gasto-concepto').value;
+      const monto = document.getElementById('gasto-monto').value;
+      const categoria = document.getElementById('gasto-categoria').value;
+
+      gastos.unshift({ concepto, monto, categoria, fecha: 'Hoy' });
+      localStorage.setItem('ac_gastos', JSON.stringify(gastos));
+      document.getElementById('form-gasto').reset();
+      renderAll();
+      alert('¡Gasto registrado con éxito!');
+    }
+
+    // Inicializar
+    renderAll();
+  </script>
 </body>
 </html>
