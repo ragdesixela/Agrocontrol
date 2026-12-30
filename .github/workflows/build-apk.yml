@@ -32,6 +32,23 @@ jobs:
             npx cap sync android
           fi
 
+      - name: Preparar firma fija
+        env:
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
+          FIRMA_ARCHIVO: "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"
+        run: |
+          CLAVE="$(printf '%s' "$FIRMA_CLAVE" | tr -d '[:space:]')"
+          if [ -z "$CLAVE" ]; then
+            echo "::error::Falta el secreto FIRMA_CLAVE en Settings > Secrets and variables > Actions"
+            exit 1
+          fi
+          mkdir -p "$HOME/.android"
+          rm -f "$HOME/.android/debug.keystore"
+          printf '%s' "$FIRMA_ARCHIVO" | base64 -d > "$RUNNER_TEMP/firma.p12"
+          keytool -importkeystore -noprompt \
+            -srckeystore "$RUNNER_TEMP/firma.p12" -srcstoretype PKCS12 -srcstorepass "$CLAVE" -srcalias agrocontrol \
+            -destkeystore "$HOME/.android/debug.keystore" -deststoretype PKCS12 -deststorepass android -destalias androiddebugkey
+
       - name: Compilar APK debug
         run: cd android && ./gradlew assembleDebug
 
