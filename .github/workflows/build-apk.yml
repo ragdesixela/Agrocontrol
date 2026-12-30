@@ -71,15 +71,28 @@ jobs:
             echo "::error::Falta el secreto FIRMA_CLAVE en Settings > Secrets and variables > Actions"
             exit 1
           fi
-          mkdir -p "$HOME/.android"
-          rm -f "$HOME/.android/debug.keystore"
+          # Carpeta explícita: Gradle no siempre usa $HOME/.android en los servidores de GitHub
+          DIR="$RUNNER_TEMP/firma-android"
+          rm -rf "$DIR" && mkdir -p "$DIR"
+          echo "ANDROID_USER_HOME=$DIR" >> "$GITHUB_ENV"
           printf '%s' "$FIRMA_ARCHIVO" | base64 -d > "$RUNNER_TEMP/firma.p12"
           keytool -importkeystore -noprompt \
             -srckeystore "$RUNNER_TEMP/firma.p12" -srcstoretype PKCS12 -srcstorepass "$CLAVE" -srcalias agrocontrol \
-            -destkeystore "$HOME/.android/debug.keystore" -deststoretype PKCS12 -deststorepass android -destalias androiddebugkey
+            -destkeystore "$DIR/debug.keystore" -deststoretype PKCS12 -deststorepass android -destalias androiddebugkey
 
       - name: Compilar APK debug
         run: cd android && ./gradlew assembleDebug
+
+      - name: Firmar y comprobar el APK
+        run: |
+          APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$APKSIGNER" sign --ks "$ANDROID_USER_HOME/debug.keystore" --ks-pass pass:android --ks-key-alias androiddebugkey android/app/build/outputs/apk/debug/app-debug.apk
+          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | tee firma.txt
+          if ! grep -qi "0e8144146ce540351e7bd42a285415a711987d425607a945e43aa2d3b4659585" firma.txt; then
+            echo "::error::El APK no quedó con la firma fija. No lo instales."
+            exit 1
+          fi
+          echo "Firma fija correcta"
 
       - name: Subir APK como artefacto
         uses: actions/upload-artifact@v4
