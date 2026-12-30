@@ -65,6 +65,16 @@
     .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: flex; overflow-x: auto; padding: 6px 4px 10px; z-index: 40; }
     .nav button { flex: 1 0 68px; background: none; border: none; border-radius: 10px; padding: 5px 2px; color: var(--muted); font-size: 0.7rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
     .nav button.active { background: var(--green-light); color: var(--green-dark); }
+    .pill-warn { background: #fdecec; color: #a3201f; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+    .pill-prox { background: #fdf1df; color: #7d4a08; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+    .sub { font-size: 0.8rem; color: var(--muted); }
+    .kpi-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kpi-3 .kpi { padding: 12px 10px; }
+    .kpi-3 .kpi-val { font-size: 1.1rem; }
+    .tit { font-size: 0.82rem; color: var(--muted); font-weight: 700; margin: 14px 0 8px; }
+    .row > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+    .sem-fila { display: grid; grid-template-columns: 26px 1fr 96px; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .sem-fila input[type=checkbox] { width: 22px; height: 22px; }
     #err-banner { display:none; margin:12px; padding:12px; border-radius:12px; background:#fdecec; color:#8a1c1e; border:1px solid #f5c2c4; font-size:0.85rem; }
   </style>
 </head>
@@ -77,7 +87,7 @@
         <div>
           <div style="display:flex;align-items:center;gap:8px;">
             <strong style="font-size:1.2rem;">AgroControl</strong>
-            <span class="pill">USD Offline</span> <span class="pill">v2.1</span>
+            <span class="pill">USD Offline</span> <span class="pill">v3.0</span>
           </div>
           <div style="font-size:0.84rem;cursor:pointer;" onclick="editarFinca()"><span id="finca-nombre">Mi Finca</span> ✏️</div>
         </div>
@@ -104,9 +114,13 @@
           <strong style="color:var(--green);font-size:0.78rem;">GUÍA RÁPIDA</strong>
           <button class="btn-soft" onclick="cargarEjemplo()">Cargar ejemplo</button>
         </div>
-        <div class="row"><span><strong>1.</strong> Crea tu lote con fecha de trasplante</span><button class="btn-soft" onclick="openModal('m-lote')">+ Lote</button></div>
+        <div class="row"><span><strong>1.</strong> Crea tu lote con fecha de trasplante</span><button class="btn-soft" onclick="openModal('m-lote')">+ Ciclo</button></div>
         <div class="row"><span><strong>2.</strong> Compra insumos en Caja</span><button class="btn-soft" onclick="openModal('m-insumo')">+ Insumo</button></div>
         <div class="row"><span><strong>3.</strong> Registra venta o aporte</span><button class="btn-soft" onclick="openModal('m-venta')">+ Venta</button></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>Qué toca en el campo</strong><button class="btn-soft" onclick="ir('programa')">Ver programa →</button></div>
+        <div id="inicio-tareas"></div>
       </div>
       <div class="kpi-grid">
         <div class="kpi"><div class="kpi-lbl">Ingresos</div><div class="kpi-val" id="k-ing" style="color:var(--green);">$0.00</div><div class="kpi-sub">Ventas registradas</div></div>
@@ -136,7 +150,7 @@
     </section>
 
     <section id="v-lotes" class="view">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong id="lotes-count">Lotes (0)</strong><button class="btn btn-g" onclick="openModal('m-lote')">+ Lote</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong id="lotes-count">Lotes (0)</strong><button class="btn btn-g" onclick="openModal('m-lote')">+ Ciclo</button></div>
       <div id="lista-lotes"></div>
     </section>
 
@@ -152,6 +166,16 @@
         <button class="btn btn-g" onclick="openModal('m-trato')">+ Aplicar</button>
       </div>
       <div id="lista-tratos"></div>
+    </section>
+
+    <section id="v-programa" class="view">
+      <div class="actions">
+        <button class="btn btn-g" onclick="openModal('m-tarea')">+ Tarea</button>
+        <button class="btn btn-n" onclick="openModal('m-programa')">Pegar programa</button>
+        <button class="btn btn-a" onclick="cargarBase()">Labores base</button>
+      </div>
+      <div class="hint" style="margin:0 0 9px;">Las fechas salen de los días después del trasplante (DDT) de cada ciclo.</div>
+      <div id="lista-tareas"></div>
     </section>
 
     <section id="v-cosecha" class="view">
@@ -186,16 +210,17 @@
 
     <section id="v-jornales" class="view">
       <div class="kpi-3">
-        <div class="kpi"><div class="kpi-lbl">Ganado</div><div class="kpi-val" id="j-ganado">$0.00</div></div>
+        <div class="kpi"><div class="kpi-lbl">Por pagar</div><div class="kpi-val" id="j-ganado">$0.00</div></div>
         <div class="kpi"><div class="kpi-lbl">Adelantos</div><div class="kpi-val" id="j-adel" style="color:var(--amber);">$0.00</div></div>
         <div class="kpi"><div class="kpi-lbl">Neto Pagar</div><div class="kpi-val" id="j-neto" style="color:var(--green);">$0.00</div></div>
       </div>
       <div class="actions">
+        <button class="btn btn-g" style="grid-column:1/-1;" onclick="openModal('m-semana')">📅 Cargar semana de los fijos</button>
         <button class="btn btn-g" onclick="openModal('m-obrero')">+ Obrero</button>
         <button class="btn btn-n" onclick="openModal('m-jornal')">+ Jornal</button>
         <button class="btn btn-a" onclick="openModal('m-adelanto')">+ Adelanto</button>
       </div>
-      <div class="card"><strong style="font-size:0.82rem;color:var(--muted);">CIERRE DE SEMANA (SALDO POR OBRERO)</strong><div id="lista-obreros" style="margin-top:8px;"></div></div>
+      <div class="card"><strong style="font-size:0.82rem;color:var(--muted);">SALDO POR OBRERO (TODOS LOS CICLOS)</strong><div id="lista-obreros" style="margin-top:8px;"></div></div>
       <div class="card"><strong style="font-size:0.82rem;color:var(--muted);">JORNALES REGISTRADOS</strong><div id="lista-jornales" style="margin-top:8px;"></div></div>
       <div class="card"><strong style="font-size:0.82rem;color:var(--muted);">ADELANTOS REGISTRADOS</strong><div id="lista-adelantos" style="margin-top:8px;"></div></div>
     </section>
@@ -227,6 +252,7 @@
           <button class="btn btn-g" onclick="exportarCajaPDF()">📊 Balance Caja</button>
         </div>
       </div>
+      <div class="card"><strong>Resultado por ciclo</strong><div class="sub" style="margin:2px 0 8px;">Incluye ventas por cobrar y jornales por pagar.</div><div id="rep-ciclos"></div></div>
     </section>
   </main>
 
@@ -235,6 +261,7 @@
     <button data-t="lotes" onclick="ir('lotes')"><span>🌱</span><span>Lotes</span></button>
     <button data-t="almacen" onclick="ir('almacen')"><span>📦</span><span>Almacén</span></button>
     <button data-t="tratos" onclick="ir('tratos')"><span>🧪</span><span>Tratos</span></button>
+    <button data-t="programa" onclick="ir('programa')"><span>📅</span><span>Programa</span></button>
     <button data-t="cosecha" onclick="ir('cosecha')"><span>🧺</span><span>Cosecha</span></button>
     <button data-t="caja" onclick="ir('caja')"><span>💰</span><span>Caja</span></button>
     <button data-t="jornales" onclick="ir('jornales')"><span>👷</span><span>Jornales</span></button>
@@ -298,25 +325,53 @@
   </div></div>
 
   <div class="modal-bg" id="m-lote"><div class="modal">
-    <div class="modal-head"><h3>Nuevo Lote</h3><button class="btn-soft" onclick="closeModal('m-lote')">✕</button></div>
-    <div class="field"><label>Nombre</label><input id="l-nom" placeholder="Tomate Magnate Lote 1"/></div>
+    <div class="modal-head"><h3 id="l-tit">Nuevo Lote / Ciclo</h3><button class="btn-soft" onclick="closeModal('m-lote')">✕</button></div>
+    <div class="field"><label>Nombre</label><input id="l-nom" placeholder="Ciclo 1 - Tomate Magnate"/></div>
+    <div class="field"><label>Terreno</label><input id="l-ter" list="terrenos" placeholder="Guamacire"/><datalist id="terrenos"></datalist></div>
     <div class="grid-2"><div class="field"><label>Área / Plantas</label><input id="l-area" placeholder="10,000 plantas"/></div><div class="field"><label>Fecha trasplante / siembra</label><input type="date" id="l-fec"/></div></div>
     <button class="btn btn-g" style="width:100%" onclick="saveLote()">Guardar</button>
   </div></div>
   <div class="modal-bg" id="m-trato"><div class="modal">
     <div class="modal-head"><h3>Aplicar Tratamiento</h3><button class="btn-soft" onclick="closeModal('m-trato')">✕</button></div>
-    <div class="grid-2"><div class="field"><label>Lote</label><select id="t-lote"></select></div><div class="field"><label>Insumo</label><select id="t-ins"></select></div></div>
-    <div class="grid-2"><div class="field"><label>Descontar</label><input type="number" step="0.01" id="t-cant"/></div><div class="field"><label>Fecha</label><input type="date" id="t-fec"/></div></div>
+    <div class="grid-2"><div class="field"><label>Lote / Ciclo</label><select id="t-lote"></select></div><div class="field"><label>Fecha</label><input type="date" id="t-fec"/></div></div>
+    <div class="field"><label>Producto</label><select id="t-ins" onchange="elegirProducto()"></select></div>
+    <div class="field"><label>Plaga, enfermedad o motivo</label><input id="t-mot" placeholder="Ej. Mosca blanca"/></div>
+    <div class="grid-2"><div class="field"><label>Equipo</label><select id="t-equ" onchange="elegirEquipo()"><option value="Bomba de espalda">Bomba de espalda</option><option value="Pipa">Pipa / paviola</option><option value="">Otro / fertirriego</option></select></div><div class="field"><label>Litros por tanque</label><input type="number" step="1" id="t-lit" value="20"/></div></div>
+    <div class="grid-3"><div class="field"><label>Dosis por tanque</label><input type="number" step="0.01" id="t-dos" oninput="calcTrato()"/></div><div class="field"><label>Unidad</label><select id="t-dun" onchange="calcTrato()"></select></div><div class="field"><label>N° de tanques</label><input type="number" step="0.5" id="t-tan" value="1" oninput="calcTrato()"/></div></div>
+    <div class="grid-2"><div class="field"><label id="t-cant-lbl">Total a descontar</label><input type="number" step="0.001" id="t-cant"/></div><div class="field"><label>Carencia (días)</label><input type="number" step="1" min="0" id="t-car" placeholder="Ver etiqueta"/></div></div>
+    <div class="hint">Carencia: días que deben pasar entre la aplicación y la cosecha. Cópiala de la etiqueta para tomate.</div>
     <div class="field"><label>Nota / pH</label><input id="t-nota" placeholder="Buffer pH 6.2"/></div>
     <button class="btn btn-n" style="width:100%" onclick="saveTrato()">Aplicar y Descontar</button>
   </div></div>
   <div class="modal-bg" id="m-cosecha"><div class="modal"><div class="modal-head"><h3>Cosecha</h3><button class="btn-soft" onclick="closeModal('m-cosecha')">✕</button></div><div class="grid-2"><div class="field"><label>Lote</label><select id="c-lote"></select></div><div class="field"><label>Kg</label><input type="number" step="0.1" id="c-kilos"/></div></div><div class="grid-2"><div class="field"><label>Merma kg</label><input type="number" step="0.1" id="c-mer" value="0"/></div><div class="field"><label>Fecha</label><input type="date" id="c-fec"/></div></div><button class="btn btn-g" style="width:100%" onclick="saveCosecha()">Guardar</button></div></div>
-  <div class="modal-bg" id="m-obrero"><div class="modal"><div class="modal-head"><h3>Obrero</h3><button class="btn-soft" onclick="closeModal('m-obrero')">✕</button></div><div class="field"><label>Nombre</label><input id="o-nom"/></div><button class="btn btn-g" style="width:100%" onclick="saveObrero()">Guardar</button></div></div>
+  <div class="modal-bg" id="m-obrero"><div class="modal"><div class="modal-head"><h3 id="o-tit">Obrero</h3><button class="btn-soft" onclick="closeModal('m-obrero')">✕</button></div><div class="field"><label>Nombre</label><input id="o-nom"/></div><div class="grid-2"><div class="field"><label>Tipo</label><select id="o-tipo" onchange="elegirTipoObrero()"><option value="fijo">Fijo (por semana)</option><option value="extra">Extra (por día)</option></select></div><div class="field"><label id="o-tar-lbl">$ por semana</label><input type="number" step="0.01" id="o-tar"/></div></div><button class="btn btn-g" style="width:100%" onclick="saveObrero()">Guardar</button></div></div>
   <div class="modal-bg" id="m-jornal"><div class="modal">
     <div class="modal-head"><h3>Jornal</h3><button class="btn-soft" onclick="closeModal('m-jornal')">✕</button></div>
-    <div class="grid-2"><div class="field"><label>Obrero</label><select id="j-obr"></select></div><div class="field"><label>Monto $</label><input type="number" step="0.01" id="j-usd"/></div></div>
+    <div class="grid-2"><div class="field"><label>Obrero</label><select id="j-obr" onchange="calcJornal()"></select></div><div class="field"><label>Días</label><input type="number" step="0.5" id="j-dias" value="1" oninput="calcJornal()"/></div></div>
+    <div class="field"><label>Monto total $</label><input type="number" step="0.01" id="j-usd"/></div>
     <div class="grid-2"><div class="field"><label>Lote</label><select id="j-lote"></select></div><div class="field"><label>Fecha</label><input type="date" id="j-fec"/></div></div>
     <button class="btn btn-n" style="width:100%" onclick="saveJornal()">Guardar</button>
+  </div></div>
+  <div class="modal-bg" id="m-semana"><div class="modal">
+    <div class="modal-head"><h3>Semana de los fijos</h3><button class="btn-soft" onclick="closeModal('m-semana')">✕</button></div>
+    <div class="grid-2"><div class="field"><label>Un día de esa semana</label><input type="date" id="sm-fec" onchange="pintarSemana()"/></div><div class="field"><label>Lote / Ciclo</label><select id="sm-lote"></select></div></div>
+    <div class="sub" id="sm-rango" style="margin-bottom:10px;"></div>
+    <div id="sm-lista"></div>
+    <button class="btn btn-g" style="width:100%" onclick="saveSemana()">Guardar semana</button>
+  </div></div>
+  <div class="modal-bg" id="m-tarea"><div class="modal">
+    <div class="modal-head"><h3>Nueva tarea</h3><button class="btn-soft" onclick="closeModal('m-tarea')">✕</button></div>
+    <div class="grid-2"><div class="field"><label>Ciclo</label><select id="ta-lote"></select></div><div class="field"><label>Tipo</label><select id="ta-tipo"><option>Abonado</option><option>Fumigación</option><option>Revisión</option><option>Labor</option><option>Riego</option><option>Cosecha</option></select></div></div>
+    <div class="field"><label>Días después del trasplante (negativo = antes)</label><input type="number" step="1" id="ta-ddt"/></div>
+    <div class="field"><label>Qué hay que hacer</label><input id="ta-det"/></div>
+    <button class="btn btn-g" style="width:100%" onclick="saveTarea()">Guardar</button>
+  </div></div>
+  <div class="modal-bg" id="m-programa"><div class="modal">
+    <div class="modal-head"><h3>Pegar programa</h3><button class="btn-soft" onclick="closeModal('m-programa')">✕</button></div>
+    <div class="field"><label>Ciclo</label><select id="pr-lote"></select></div>
+    <div class="hint" style="margin:0 0 9px;">Una tarea por línea: <strong>día; tipo; detalle</strong>. El día se cuenta desde el trasplante.</div>
+    <div class="field"><textarea id="pr-txt" rows="9" placeholder="8; Abonado; (producto y cantidad)&#10;10; Fumigación; (producto y dosis)&#10;-1; Riego; Mojar el terreno"></textarea></div>
+    <button class="btn btn-g" style="width:100%" onclick="savePrograma()">Agregar al ciclo</button>
   </div></div>
   <div class="modal-bg" id="m-adelanto"><div class="modal"><div class="modal-head"><h3>Adelanto</h3><button class="btn-soft" onclick="closeModal('m-adelanto')">✕</button></div><div class="grid-2"><div class="field"><label>Obrero</label><select id="ad-obr"></select></div><div class="field"><label>Monto $</label><input type="number" step="0.01" id="ad-usd"/></div></div><button class="btn btn-a" style="width:100%" onclick="saveAdelanto()">Guardar</button></div></div>
   <div class="modal-bg" id="m-socio"><div class="modal"><div class="modal-head"><h3>Socio</h3><button class="btn-soft" onclick="closeModal('m-socio')">✕</button></div><div class="grid-2"><div class="field"><label>Nombre</label><input id="s-nom"/></div><div class="field"><label>%</label><input type="number" step="0.1" id="s-pct"/></div></div><button class="btn btn-g" style="width:100%" onclick="saveSocio()">Guardar</button></div></div>
@@ -404,7 +459,7 @@
         { k:['roundup','glifosato','faena'], cat:'Herbicida', act:'Glifosato', grp:'HRAC 9' },
         { k:['20-20-20','15-5-30','nitrato','mkp','urea','npk'], cat:'Fertilizante', act:'Nutrición NPK', grp:'NUT-NPK' }
       ];
-      const empty = () => ({ finca:'Mi Finca', factSeq:1, lotes:[], almacen:[], tratos:[], cosechas:[], caja:[], obreros:[], jornales:[], adelantos:[], socios:[], aportes:[] });
+      const empty = () => ({ finca:'Mi Finca', factSeq:1, lotes:[], almacen:[], tratos:[], cosechas:[], caja:[], tareas:[], obreros:[], jornales:[], adelantos:[], socios:[], aportes:[] });
       const normalize = raw => {
         const base = empty(), src = (raw && typeof raw === 'object') ? raw : {};
         const out = { finca: src.finca || base.finca, factSeq: Number(src.factSeq) > 0 ? Number(src.factSeq) : 1 };
@@ -455,11 +510,27 @@
         return t === null || fin === null ? null : Math.max(0, Math.floor((fin - t) / 86400000));
       };
 
+      const sumarDias = (fecha, n) => { const t = parseUtc(fecha); return t === null ? '' : new Date(t + n * 86400000).toISOString().slice(0, 10); };
+      const corta = f => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : (f || ''); };
+      const fechaTarea = t => sumarDias(arr('lotes').find(l => l.id === t.loteId)?.fecha, num(t.ddt));
+
+      // Los registros de versiones anteriores no dicen si se pagaron: cuentan como pagados hasta que el usuario responda
+      const jornalPagado = j => j.pagado !== '';
+      const adelantoDescontado = a => a.descontado !== '';
+
+      // Aplicación cuya carencia sigue vigente en esa fecha (la que termina más tarde)
+      const carencia = (loteId, fecha) => arr('tratos')
+        .filter(t => num(t.carencia) > 0 && t.fecha && t.fecha <= fecha && (t.loteId === loteId || t.loteId === 'GENERAL' || loteId === 'GENERAL'))
+        .map(t => ({ nombre: t.nombre, hasta: sumarDias(t.fecha, num(t.carencia)) }))
+        .filter(c => fecha < c.hasta).sort((a, b) => b.hasta.localeCompare(a.hasta))[0] || null;
+
       // Pone al día los datos de versiones anteriores. Se puede ejecutar varias veces sin duplicar nada.
       const sincronizar = () => {
         const lotes = new Set(arr('lotes').map(l => l.id));
         for (const k of ['almacen','tratos','cosechas','caja','jornales','adelantos','aportes'])
           arr(k).forEach(x => { if (k !== 'almacen' && !lotes.has(x.loteId)) x.loteId = 'GENERAL'; });
+
+        db.tareas = arr('tareas').filter(t => lotes.has(t.loteId));
 
         // Todo aporte de socio debe tener su entrada en caja
         const enlazados = new Set(arr('caja').filter(x => x.kind === 'aporte' && x.aporteId).map(x => x.aporteId));
@@ -549,18 +620,24 @@
         const m = x => f === 'ALL' || (x?.loteId || 'GENERAL') === f;
         const cajaF = arr('caja').filter(m), jorF = arr('jornales').filter(m);
         const de = k => sum(cajaF.filter(x => x.kind === k && !esPendiente(x)));
-        const ventas = de('venta'), aportes = de('aporte'), insumos = de('insumo'), gastos = de('gasto'), jornales = sum(jorF);
+        const ventas = de('venta'), aportes = de('aporte'), insumos = de('insumo'), gastos = de('gasto');
+        // Sale de caja lo pagado, más los adelantos que aún no se han descontado
+        const jorPag = jorF.filter(jornalPagado), adelPend = arr('adelantos').filter(m).filter(a => !adelantoDescontado(a));
+        const jornales = sum(jorPag) + sum(adelPend), porPagar = sum(jorF.filter(j => !jornalPagado(j)));
         const porCobrar = sum(cajaF.filter(esPendiente));
         const rows = cajaF.filter(x => cajaFilter === 'ALL' || x.kind === cajaFilter)
           .map(x => esPendiente(x) ? { ...x, desc: String(x.desc || '').replace(/\s*\(Pendiente\)\s*$/, '') + ' (POR COBRAR)' } : x);
-        if (cajaFilter === 'ALL') jorF.forEach(j => rows.push({ kind: 'jornal', loteId: j.loteId, desc: `Jornal ${obrNom(j)}`, usd: j.usd, fecha: j.fecha }));
+        if (cajaFilter === 'ALL') {
+          jorPag.forEach(j => rows.push({ kind: 'jornal', loteId: j.loteId, desc: `Jornal ${obrNom(j)}`, usd: j.usd, fecha: j.pagado || j.fecha }));
+          adelPend.forEach(a => rows.push({ kind: 'adelanto', loteId: a.loteId, desc: `Adelanto ${obrNom(a)}`, usd: a.usd, fecha: a.fecha }));
+        }
         rows.sort((a, b) => String(a.fecha || '').localeCompare(String(b.fecha || '')));
         const entradas = ventas + aportes, salidas = insumos + gastos + jornales;
-        return { f, rows, ventas, aportes, insumos, gastos, jornales, porCobrar, entradas, salidas, balance: entradas - salidas };
+        return { f, rows, ventas, aportes, insumos, gastos, jornales, porCobrar, porPagar, entradas, salidas, balance: entradas - salidas };
       }
 
       window.exportarCajaPDF = () => {
-        const { f, rows, ventas, aportes, insumos, gastos, jornales, porCobrar, entradas, salidas, balance } = calcBalance();
+        const { f, rows, ventas, aportes, insumos, gastos, jornales, porCobrar, porPagar, entradas, salidas, balance } = calcBalance();
 
         const lines = [
           `${db.finca} - Balance de Caja (USD)`,
@@ -569,6 +646,7 @@
           `Salidas: -${fmt(salidas)} (Insumos -${fmt(insumos)} | Gastos -${fmt(gastos)} | Jornales -${fmt(jornales)})`,
           `BALANCE NETO: ${fmt(balance)}`,
           ...(porCobrar ? [`Por cobrar (no sumado): ${fmt(porCobrar)}`] : []),
+          ...(porPagar ? [`Jornales por pagar (no restado): ${fmt(porPagar)}`] : []),
           `----------------------------------------`,
           `Movimientos (${rows.length}):`
         ];
@@ -640,12 +718,12 @@
       }
 
       window.exportarBalanceExcel = async () => {
-        const { f, rows, ventas, aportes, insumos, gastos, jornales, porCobrar, entradas, salidas, balance } = calcBalance();
+        const { f, rows, ventas, aportes, insumos, gastos, jornales, porCobrar, porPagar, entradas, salidas, balance } = calcBalance();
         const dec = n => (Math.abs(n) < 0.005 ? 0 : n).toFixed(2).replace('.', ',');
         const tabla = [
           ['Finca', db.finca, 'Fecha', hoy(), 'Lote', f === 'ALL' ? 'Todos' : loteNom(f)],
           ['Entradas USD', dec(entradas), 'Salidas USD', dec(-salidas), 'Balance Neto USD', dec(balance)],
-          ['Ventas USD', dec(ventas), 'Aportes USD', dec(aportes), 'Insumos USD', dec(-insumos), 'Gastos USD', dec(-gastos), 'Jornales USD', dec(-jornales), 'Por cobrar USD', dec(porCobrar)],
+          ['Ventas USD', dec(ventas), 'Aportes USD', dec(aportes), 'Insumos USD', dec(-insumos), 'Gastos USD', dec(-gastos), 'Jornales USD', dec(-jornales), 'Por cobrar USD', dec(porCobrar), 'Jornales por pagar USD', dec(porPagar)],
           [],
           ['Fecha', 'Lote', 'Tipo', 'Detalle', 'Socio', 'Monto_USD']
         ];
@@ -859,11 +937,26 @@
       window.ir = t => { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.t === t)); $('v-' + t)?.classList.add('active'); };
       window.openModal = id => {
         fillSelects();
-        ['l-fec','v-fec','i-fec','g-fec','t-fec','c-fec','j-fec'].forEach(x => { if ($(x) && !$(x).value) $(x).value = hoy(); });
+        ['l-fec','v-fec','i-fec','g-fec','t-fec','c-fec','j-fec','sm-fec'].forEach(x => { if ($(x) && !$(x).value) $(x).value = hoy(); });
         if (id === 'm-venta') { $('v-fac').value = 'FAC-' + String(db.factSeq).padStart(4, '0'); calcVenta(); }
         if (id === 'm-insumo') { if ($('i-socio-txt')) $('i-socio-txt').value = ''; toggleSocioBox('i'); }
         if (id === 'm-gasto') { if ($('g-socio-txt')) $('g-socio-txt').value = ''; toggleSocioBox('g'); }
+        const fl = $('filtro-lote').value;
+        const pre = { 'm-trato':'t-lote', 'm-cosecha':'c-lote', 'm-semana':'sm-lote', 'm-jornal':'j-lote', 'm-tarea':'ta-lote', 'm-programa':'pr-lote' }[id];
+        if (pre) { const op = [...$(pre).options].map(o => o.value); const v = op.includes(fl) ? fl : arr('lotes').length === 1 ? arr('lotes')[0].id : ''; if (v) $(pre).value = v; }
+        if (['m-tarea','m-programa'].includes(id) && !arr('lotes').length) { aviso('Primero crea un lote con su fecha de trasplante.'); return; }
+        if (id === 'm-lote') { loteEdit = null; $('l-tit').textContent = 'Nuevo Lote / Ciclo'; $('l-nom').value = $('l-area').value = $('l-ter').value = ''; $('l-fec').value = hoy(); }
+        if (id === 'm-obrero') { obrEdit = null; $('o-tit').textContent = 'Obrero'; $('o-nom').value = ''; $('o-tipo').value = 'fijo'; elegirTipoObrero(); }
+        if (id === 'm-trato') { elegirEquipo(); elegirProducto(); }
+        if (id === 'm-jornal') { $('j-dias').value = '1'; calcJornal(); }
+        if (id === 'm-semana') pintarSemana();
         $(id)?.classList.add('open');
+      };
+      let loteEdit = null, obrEdit = null;
+      window.editLote = id => {
+        const l = arr('lotes').find(x => x.id === id); if (!l) return;
+        openModal('m-lote'); loteEdit = id; $('l-tit').textContent = 'Editar Lote / Ciclo';
+        $('l-nom').value = l.nombre || ''; $('l-area').value = l.area || ''; $('l-ter').value = l.terreno || ''; $('l-fec').value = l.fecha || '';
       };
       window.closeModal = id => $(id)?.classList.remove('open');
       window.editarFinca = async () => { const n = await dialogo('Nombre de la finca', [['Guardar', true, 'btn-g'], ['Cancelar', null, 'btn-soft']], db.finca); if (n && n.trim()) { db.finca = n.trim(); persist(); } };
@@ -880,7 +973,97 @@
         if ($('v-kg-lbl')) $('v-kg-lbl').textContent = kg.toFixed(1) + ' kg';
         if ($('v-usd-lbl')) $('v-usd-lbl').textContent = fmt(usd);
       };
-      window.saveLote = () => { if (!$('l-nom').value.trim()) { aviso('Escribe el nombre del lote.'); return; } arr('lotes').push({ id:uid('L'), nombre:$('l-nom').value.trim(), area:$('l-area').value.trim(), fecha:$('l-fec').value || hoy() }); $('l-nom').value=$('l-area').value=''; closeModal('m-lote'); persist(); };
+      window.saveLote = () => {
+        const nombre = $('l-nom').value.trim(); if (!nombre) { aviso('Escribe el nombre del lote.'); return; }
+        const datos = { nombre, terreno:$('l-ter').value.trim(), area:$('l-area').value.trim(), fecha:$('l-fec').value || hoy() };
+        const l = arr('lotes').find(x => x.id === loteEdit);
+        if (l) Object.assign(l, datos); else arr('lotes').push({ id:uid('L'), ...datos });
+        loteEdit = null; closeModal('m-lote'); persist();
+      };
+
+      // ---------- Programa de campo
+      const BASE = [
+        [-5,'Riego','Probar el riego completo y corregir fugas o tapones'], [-1,'Riego','Mojar bien el terreno para el trasplante'],
+        [0,'Labor','Trasplante'], [3,'Revisión','Contar las matas perdidas y revisar el pegue'], [6,'Labor','Resembrar las fallas'],
+        [18,'Labor','Primer aporque y control de maleza'], [22,'Labor','Tutores y primer amarre'], [32,'Labor','Segundo amarre'],
+        [35,'Labor','Segundo aporque y control de maleza'], [42,'Labor','Tercer amarre y quitar hojas enfermas de abajo'], [52,'Labor','Cuarto amarre'], [62,'Labor','Quinto amarre'],
+        [70,'Cosecha','Revisar la madurez, las carencias pendientes y hablar con el comprador'],
+        ...Array.from({ length: 18 }, (_, i) => [5 + i * 5, 'Revisión', 'Revisar 20 matas en zigzag: envés de hojas, cogollos, flores y frutos. Anotar plagas y manchas'])
+      ];
+      const agregarTareas = (loteId, lista) => {
+        let n = 0;
+        lista.forEach(([d, tipo, det]) => {
+          if (arr('tareas').some(t => t.loteId === loteId && t.ddt === d && t.tipo === tipo && t.det === det)) return;
+          arr('tareas').push({ id:uid('TA'), loteId, ddt:d, tipo, det, hecho:'' }); n++;
+        });
+        return n;
+      };
+      window.cargarBase = async () => {
+        const f = $('filtro-lote').value;
+        const l = arr('lotes').find(x => x.id === f) || (arr('lotes').length === 1 ? arr('lotes')[0] : null);
+        if (!l) { aviso(arr('lotes').length ? 'Elige arriba, en "Lote", el ciclo al que le quieres cargar las labores.' : 'Primero crea un lote con su fecha de trasplante.'); return; }
+        if (!await confirmar(`Se agregarán labores y revisiones a "${l.nombre}", contadas desde el trasplante del ${corta(l.fecha)}. No incluye abonos ni fumigaciones: esos van con tu programa. ¿Continuar?`, 'Sí, agregar')) return;
+        const n = agregarTareas(l.id, BASE); persist(); aviso(n ? `${n} tareas agregadas.` : 'Esas labores ya estaban cargadas.');
+      };
+      window.saveTarea = () => {
+        const det = $('ta-det').value.trim(), d = $('ta-ddt').value;
+        if (!det || d === '') { aviso('Escribe el día y qué hay que hacer.'); return; }
+        agregarTareas($('ta-lote').value, [[Math.round(num(d)), $('ta-tipo').value, det]]);
+        $('ta-det').value = $('ta-ddt').value = ''; closeModal('m-tarea'); persist();
+      };
+      const tipoTarea = t => {
+        const q = String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return /fumig|aplica|insectic|fungic/.test(q) ? 'Fumigación' : /abon|fertil|urea|nitrato|npk/.test(q) ? 'Abonado' : /revis|monitor/.test(q) ? 'Revisión' : /rieg|regar/.test(q) ? 'Riego' : /cosech/.test(q) ? 'Cosecha' : 'Labor';
+      };
+      window.savePrograma = () => {
+        const lista = [], malas = [];
+        $('pr-txt').value.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+          const m = /^(?:ddt|d[ií]a)?\s*([+-]?\d+)\s*(?:ddt|d[ií]as?)?\s*[;:|\t]\s*(.+)$/i.exec(l);
+          if (!m) { malas.push(l); return; }
+          const p = m[2].split(/[;|\t]/).map(x => x.trim()).filter(Boolean);
+          const det = p.length > 1 ? p.slice(1).join(' - ') : p[0];
+          if (det) lista.push([parseInt(m[1], 10), tipoTarea(p.length > 1 ? p[0] : det), det]); else malas.push(l);
+        });
+        if (!lista.length) { aviso('No reconocí ninguna línea. Usa: día; tipo; detalle'); return; }
+        const n = agregarTareas($('pr-lote').value, lista);
+        $('pr-txt').value = malas.join('\n'); if (!malas.length) closeModal('m-programa'); persist();
+        aviso(`${n} tareas agregadas.${malas.length ? ` Quedaron ${malas.length} línea(s) sin reconocer en el cuadro.` : ''}`);
+      };
+      window.marcarTarea = id => { const t = arr('tareas').find(x => x.id === id); if (!t) return; t.hecho = t.hecho ? '' : hoy(); persist(); };
+      const filaTarea = t => {
+        const f = fechaTarea(t), dif = t.hecho || !f ? 0 : Math.round((parseUtc(f) - parseUtc(hoy())) / 86400000);
+        const chip = t.hecho ? '<span class="pill-ddt">Hecho ' + h(corta(t.hecho)) + '</span>' : dif < 0 ? `<span class="pill-warn">Atrasada ${-dif} d</span>` : dif === 0 ? '<span class="pill-prox">Hoy</span>' : dif <= 7 ? `<span class="pill-prox">En ${dif} d</span>` : '';
+        return `<div class="row"><div style="flex:1 1 200px;"><strong>${h(t.tipo)}</strong> ${chip}<div style="font-size:0.9rem;margin:2px 0;">${h(t.det)}</div><div class="sub">${h(loteNom(t.loteId))} • DDT ${num(t.ddt)} • ${h(corta(f))}</div></div><div class="row-actions"><button class="btn-soft" data-id="${h(t.id)}" onclick="marcarTarea(this.dataset.id)">${t.hecho ? 'Deshacer' : '✓ Hecho'}</button><button class="btn-del" data-id="${h(t.id)}" onclick="delItem('tareas',this.dataset.id)">✕</button></div></div>`;
+      };
+      const pintarTareas = m => {
+        const hoyF = hoy(), sem = sumarDias(hoyF, 7);
+        const pend = arr('tareas').filter(m).filter(t => !t.hecho).map(t => [fechaTarea(t), t]).sort((a, b) => a[0].localeCompare(b[0]));
+        const hechas = arr('tareas').filter(m).filter(t => t.hecho).sort((a, b) => b.hecho.localeCompare(a.hecho));
+        const grupo = (t, l) => l.length ? `<div class="tit">${t} (${l.length})</div>${l.map(filaTarea).join('')}` : '';
+        const atr = pend.filter(x => x[0] < hoyF).map(x => x[1]), prox = pend.filter(x => x[0] >= hoyF && x[0] <= sem).map(x => x[1]), luego = pend.filter(x => x[0] > sem).map(x => x[1]);
+        $('lista-tareas').innerHTML = (grupo('ATRASADAS', atr) + grupo('HOY Y PRÓXIMOS 7 DÍAS', prox) + grupo('MÁS ADELANTE', luego) + grupo('HECHAS', hechas)) || '<div class="empty">Sin tareas. Pega tu programa de abono y fumigación, o carga las labores base.</div>';
+        const ver = [...atr, ...prox];
+        $('inicio-tareas').innerHTML = ver.length ? ver.slice(0, 5).map(filaTarea).join('') + (ver.length > 5 ? `<div class="sub">Y ${ver.length - 5} más en el programa.</div>` : '') : '<div class="empty">Nada pendiente en los próximos 7 días</div>';
+      };
+
+      // ---------- Aplicaciones
+      const UND = { L:['v',1000], cc:['v',1], Kg:['p',1000], g:['p',1] };
+      const PLAGUICIDAS = ['Insecticida','Fungicida','Herbicida'];
+      window.elegirEquipo = () => { const e = $('t-equ').value; $('t-lit').value = e === 'Pipa' ? '200' : e ? '20' : ''; };
+      window.elegirProducto = () => {
+        const i = arr('almacen').find(x => x.id === $('t-ins').value), u = i?.unidad || 'cc';
+        const ops = UND[u] ? Object.keys(UND).filter(k => UND[k][0] === UND[u][0]).reverse() : [u];
+        $('t-dun').innerHTML = ops.map(o => `<option>${h(o)}</option>`).join('');
+        $('t-cant-lbl').textContent = `Total a descontar (${u})`;
+        $('t-car').value = i?.carencia ?? '';
+        calcTrato();
+      };
+      window.calcTrato = () => {
+        const i = arr('almacen').find(x => x.id === $('t-ins').value), d = num($('t-dos').value) * num($('t-tan').value); if (!i) return;
+        const a = UND[$('t-dun').value], b = UND[i.unidad];
+        $('t-cant').value = d > 0 ? red(a && b ? d * a[1] / b[1] : d) : '';
+      };
+
       window.saveVenta = () => {
         const c = num($('v-cant').value), p = num($('v-pre').value), usd = c * p; if (c <= 0 || p <= 0) { aviso('Escribe la cantidad y el precio de la venta.'); return; }
         const fac = $('v-fac').value || ('FAC-' + String(db.factSeq).padStart(4,'0'));
@@ -930,29 +1113,91 @@
         const ins = arr('almacen').find(x => x.id === $('t-ins').value); if (!ins) { aviso('Primero registra un insumo en el almacén.'); return; }
         const loteId = $('t-lote').value, lote = arr('lotes').find(l => l.id === loteId);
         const fec = $('t-fec').value || hoy(), c = num($('t-cant').value), stock = num(ins.cant);
-        if (c <= 0) { aviso('Escribe la cantidad aplicada.'); return; }
+        if (c <= 0) { aviso('Escribe la dosis por tanque o el total aplicado.'); return; }
+        const car = $('t-car').value.trim(), dos = num($('t-dos').value);
+        if (PLAGUICIDAS.includes(ins.cat) && (car === '' || num(car) < 0)) { aviso('Escribe los días de carencia que dice la etiqueta. Si dice cero, escribe 0.'); return; }
         if (c > stock) { aviso(`Solo tienes ${stock} ${ins.unidad} de ${ins.nombre} en el almacén.`); return; }
         const fUtc = parseUtc(fec), mios = codigos(ins.grupo);
-        const rota = ['Insecticida','Fungicida','Herbicida'].includes(ins.cat);
+        const rota = PLAGUICIDAS.includes(ins.cat);
         const dup = rota && arr('tratos').some(x => {
           const xUtc = parseUtc(x.fecha);
           return x.loteId === loteId && codigos(x.grupo).some(k => mios.includes(k)) && xUtc !== null && fUtc !== null && Math.abs(fUtc - xUtc) / 86400000 <= 30;
         });
         const valor = red(num(ins.valor) * c / stock);
         ins.cant = red(stock - c); ins.valor = red(num(ins.valor) - valor);
-        arr('tratos').push({ id:uid('T'), insId:ins.id, loteId, nombre:ins.nombre, grupo:ins.grupo, cant:c, valor, unidad:ins.unidad, nota:$('t-nota').value||'', fecha:fec, ddt:ddt(lote?.fecha, fec) });
-        $('t-cant').value=$('t-nota').value=''; closeModal('m-trato'); persist();
+        arr('tratos').push({ id:uid('T'), insId:ins.id, loteId, nombre:ins.nombre, grupo:ins.grupo, cant:c, valor, unidad:ins.unidad, motivo:$('t-mot').value.trim(), equipo:$('t-equ').value, litros:num($('t-lit').value), dosis:dos, dosisUnd:$('t-dun').value, tanques:num($('t-tan').value), carencia:car === '' ? '' : num(car), nota:$('t-nota').value||'', fecha:fec, ddt:ddt(lote?.fecha, fec) });
+        if (car !== '') ins.carencia = num(car);
+        $('t-cant').value=$('t-nota').value=$('t-dos').value=$('t-mot').value=''; $('t-tan').value='1'; closeModal('m-trato'); persist();
         if (dup) aviso(`⚠️ Alerta de rotación: ya aplicaste el grupo ${ins.grupo} en este lote con 30 días o menos de diferencia.`);
       };
-      window.saveCosecha = () => { const kg = num($('c-kilos').value), mer = num($('c-mer').value); if (kg <= 0) { aviso('Escribe los kilos cosechados.'); return; } if (mer < 0 || mer > kg) { aviso('La merma no puede ser mayor que los kilos cosechados.'); return; } arr('cosechas').push({ id:uid('C'), loteId:$('c-lote').value, kg, merma:mer, fecha:$('c-fec').value || hoy() }); $('c-kilos').value=''; $('c-mer').value='0'; closeModal('m-cosecha'); persist(); };
-      window.saveObrero = () => { if (!$('o-nom').value.trim()) { aviso('Escribe el nombre del obrero.'); return; } arr('obreros').push({ id:uid('O'), nombre:$('o-nom').value.trim() }); $('o-nom').value=''; closeModal('m-obrero'); persist(); };
+      window.saveCosecha = async () => { const kg = num($('c-kilos').value), mer = num($('c-mer').value); if (kg <= 0) { aviso('Escribe los kilos cosechados.'); return; } if (mer < 0 || mer > kg) { aviso('La merma no puede ser mayor que los kilos cosechados.'); return; }
+        const loteC = $('c-lote').value, fecC = $('c-fec').value || hoy(), cr = carencia(loteC, fecC);
+        if (cr && !await confirmar(`⛔ NO COSECHES TODAVÍA\n\n${cr.nombre} sigue en carencia hasta el ${corta(cr.hasta)}. Esa fruta puede tener residuos y no debe venderse ni comerse.\n\n¿Registrar de todos modos?`, 'Registrar igual')) return;
+        arr('cosechas').push({ id:uid('C'), loteId:loteC, kg, merma:mer, fecha:fecC, ...(cr ? { enCarencia:cr.nombre } : {}) }); $('c-kilos').value=''; $('c-mer').value='0'; closeModal('m-cosecha'); persist(); };
+      window.elegirTipoObrero = () => { const f = $('o-tipo').value === 'fijo'; $('o-tar-lbl').textContent = f ? '$ por semana' : '$ por día'; $('o-tar').value = f ? '60' : '10'; };
+      window.editObrero = id => {
+        const o = arr('obreros').find(x => x.id === id); if (!o) return;
+        openModal('m-obrero'); obrEdit = id; $('o-tit').textContent = 'Editar obrero'; $('o-nom').value = o.nombre;
+        if (o.tipo) { $('o-tipo').value = o.tipo; elegirTipoObrero(); $('o-tar').value = o.tarifa; }
+      };
+      window.saveObrero = () => {
+        const nombre = $('o-nom').value.trim(), tarifa = num($('o-tar').value);
+        if (!nombre || tarifa <= 0) { aviso('Escribe el nombre y cuánto gana.'); return; }
+        const o = arr('obreros').find(x => x.id === obrEdit), datos = { nombre, tipo:$('o-tipo').value, tarifa };
+        if (o) Object.assign(o, datos); else arr('obreros').push({ id:uid('O'), ...datos });
+        obrEdit = null; closeModal('m-obrero'); persist();
+      };
+      window.calcJornal = () => {
+        const o = arr('obreros').find(x => x.id === $('j-obr').value);
+        $('j-usd').value = o?.tipo === 'extra' ? red(num(o.tarifa) * num($('j-dias').value)) : '';
+      };
+      const lunes = f => { const t = parseUtc(f); return sumarDias(f, -((new Date(t).getUTCDay() + 6) % 7)); };
+      window.pintarSemana = () => {
+        const l = lunes($('sm-fec').value || hoy()), fijos = arr('obreros').filter(o => o.tipo === 'fijo');
+        $('sm-rango').textContent = `Semana del ${corta(l)} al ${corta(sumarDias(l, 6))}`;
+        $('sm-lista').innerHTML = fijos.length ? fijos.map(o => {
+          const ya = arr('jornales').some(j => j.obrId === o.id && j.semana === l);
+          return `<div class="sem-fila"><input type="checkbox" aria-label="${h(o.nombre)}" data-id="${h(o.id)}" ${ya ? 'disabled' : 'checked'}/><strong>${h(o.nombre)}</strong>${ya ? '<span class="pill-ddt">Ya cargada</span>' : `<input type="number" step="0.01" aria-label="Monto ${h(o.nombre)}" value="${num(o.tarifa)}"/>`}</div>`;
+        }).join('') : '<div class="empty" style="margin-bottom:10px;">No hay obreros fijos. Agrégalos con "+ Obrero", o toca ✏️ en uno que ya tengas y márcalo como fijo.</div>';
+      };
+      window.saveSemana = () => {
+        const l = lunes($('sm-fec').value || hoy()), filas = [...document.querySelectorAll('#sm-lista .sem-fila')].filter(x => x.querySelector('[type=checkbox]:checked:not(:disabled)'));
+        const nuevos = filas.map(x => ({ id:uid('J'), obrId:x.querySelector('[type=checkbox]').dataset.id, loteId:$('sm-lote').value || 'GENERAL', usd:num(x.querySelector('[type=number]').value), fecha:sumarDias(l, 5), semana:l, pagado:'' })).filter(j => j.usd > 0);
+        if (!nuevos.length) { aviso('No hay ningún obrero marcado para cargar.'); return; }
+        arr('jornales').push(...nuevos); closeModal('m-semana'); persist();
+        aviso(`Semana cargada: ${nuevos.length} obrero(s), ${fmt(sum(nuevos))}. Queda por pagar hasta que toques "Pagar".`);
+      };
+      const cuenta = id => {
+        const j = arr('jornales').filter(x => x.obrId === id && !jornalPagado(x)), a = arr('adelantos').filter(x => x.obrId === id && !adelantoDescontado(x));
+        return { j, a, gan: sum(j), adel: sum(a), neto: red(sum(j) - sum(a)) };
+      };
+      window.pagarObrero = async id => {
+        const o = arr('obreros').find(x => x.id === id), c = cuenta(id); if (!o) return;
+        if (!c.j.length) { aviso(`${o.nombre} no tiene jornales por pagar.`); return; }
+        if (c.neto < 0) { aviso(`${o.nombre} tiene más adelantos que jornales. Faltan ${fmt(-c.neto)} por descontar.`); return; }
+        if (!await confirmar(`Pagar a ${o.nombre}\n\nJornales: ${fmt(c.gan)}\nMenos adelantos: ${fmt(c.adel)}\nA entregar: ${fmt(c.neto)}`, 'Ya le pagué')) return;
+        const p = uid('P');
+        c.j.forEach(x => { x.pagado = hoy(); x.pagoId = p; }); c.a.forEach(x => { x.descontado = hoy(); x.pagoId = p; }); persist();
+      };
+      window.deshacerPago = async p => {
+        if (!p || !await confirmar('¿Deshacer este pago? Los jornales y adelantos de ese pago vuelven a quedar pendientes.', 'Sí, deshacer')) return;
+        arr('jornales').filter(x => x.pagoId === p).forEach(x => { x.pagado = ''; x.pagoId = ''; });
+        arr('adelantos').filter(x => x.pagoId === p).forEach(x => { x.descontado = ''; x.pagoId = ''; }); persist();
+      };
+      const preguntarPagos = async () => {
+        const v = arr('jornales').filter(j => j.pagado === undefined), a = arr('adelantos').filter(x => x.descontado === undefined);
+        if (!v.length && !a.length) return;
+        const op = await dialogo(`La app ahora separa lo pagado de lo que se debe.\n\nTienes ${v.length} jornal(es) por ${fmt(sum(v))} y ${a.length} adelanto(s) por ${fmt(sum(a))} de antes. ¿Ya están pagados?`, [['Sí, todo está pagado', 'si', 'btn-g'], ['No, todavía se deben', 'no', 'btn-a'], ['Preguntar después', null, 'btn-soft']]);
+        if (!op) return;
+        v.forEach(x => { x.pagado = op === 'si' ? (x.fecha || hoy()) : ''; }); a.forEach(x => { x.descontado = op === 'si' ? (x.fecha || hoy()) : ''; }); persist();
+      };
       window.saveJornal = () => {
         const obrId = $('j-obr')?.value || '';
         const rawVal = String($('j-usd')?.value ?? '').trim().replace(',', '.');
         const u = Number(rawVal);
         if (!obrId) { aviso('No hay obrero seleccionado.'); return; }
         if (!Number.isFinite(u) || u <= 0) { aviso('Monto inválido: ' + rawVal); return; }
-        arr('jornales').push({ id:uid('J'), obrId, loteId: $('j-lote')?.value || 'GENERAL', usd: u, fecha: $('j-fec')?.value || hoy() });
+        arr('jornales').push({ id:uid('J'), obrId, loteId: $('j-lote')?.value || 'GENERAL', usd: u, fecha: $('j-fec')?.value || hoy(), pagado:'' });
         $('j-usd').value = ''; closeModal('m-jornal'); persist();
       };
       window.saveAdelanto = () => {
@@ -962,7 +1207,7 @@
         if (!obrId) { aviso('No hay obrero seleccionado.'); return; }
         if (!Number.isFinite(u) || u <= 0) { aviso('Monto inválido: ' + rawVal); return; }
         const fl = $('filtro-lote')?.value;
-        arr('adelantos').push({ id:uid('AD'), obrId, loteId: fl && fl !== 'ALL' ? fl : 'GENERAL', usd: u, fecha: hoy() });
+        arr('adelantos').push({ id:uid('AD'), obrId, loteId: fl && fl !== 'ALL' ? fl : 'GENERAL', usd: u, fecha: hoy(), descontado:'' });
         $('ad-usd').value = ''; closeModal('m-adelanto'); persist();
       };
       window.saveSocio = () => { if (!$('s-nom').value.trim()) { aviso('Escribe el nombre del socio.'); return; }
@@ -983,12 +1228,13 @@
       };
       window.delItem = async (col, id) => {
         const x = arr(col).find(i => i.id === id); if (!x) return;
+        if (col === 'obreros' && cuenta(id).neto) { aviso(`${x.nombre} tiene un saldo pendiente de ${fmt(cuenta(id).neto)}. Resuélvelo antes de borrarlo.`); return; }
+        if (x.pagoId) { aviso('Este registro es parte de un pago. Primero toca "Deshacer pago" en el jornal.'); return; }
         const ins = col === 'caja' && x.insId ? arr('almacen').find(i => i.id === x.insId) : null;
         const usos = col === 'lotes' ? ['tratos','cosechas','caja','jornales','adelantos','aportes'].reduce((n, k) => n + arr(k).filter(i => i.loteId === id).length, 0) : 0;
-        const saldo = col === 'obreros' ? sum(arr('jornales').filter(i => i.obrId === id)) - sum(arr('adelantos').filter(i => i.obrId === id)) : 0;
         let msg = '¿Borrar este registro? No se puede deshacer.';
-        if (usos) msg = `Este lote tiene ${usos} registro(s). Si lo borras, pasarán a "General". ¿Borrar el lote?`;
-        else if (saldo) msg = `${x.nombre} tiene un saldo de ${fmt(saldo)}. Sus jornales y adelantos se conservan. ¿Borrar al obrero?`;
+        if (usos) msg = `Este lote tiene ${usos} registro(s). Si lo borras, pasarán a "General" y se borrarán sus tareas. ¿Borrar el lote?`;
+        else if (col === 'obreros') msg = `¿Borrar a ${x.nombre}? Sus jornales se conservan.`;
         else if (ins) msg = `Se borrará la compra y se descontarán ${x.cant} ${ins.unidad} de ${ins.nombre} del almacén.${x.pagoAporteId ? ' También se borrará el aporte de ' + x.socio + '.' : ''} ¿Continuar?`;
         else if (col === 'caja' && x.pagoAporteId) msg = `Se borrará el gasto y también el aporte de ${x.socio}. ¿Continuar?`;
         else if (col === 'tratos') msg = '¿Borrar esta aplicación? El producto vuelve al almacén.';
@@ -1022,7 +1268,9 @@
         const fl = $('filtro-lote'), f = fl ? fl.value : 'ALL';
         if (fl) { fl.innerHTML = '<option value="ALL">Todos</option><option value="GENERAL">General</option>' + arr('lotes').map(l => `<option value="${h(l.id)}">${h(l.nombre)}</option>`).join(''); if ([...fl.options].some(o => o.value === f)) fl.value = f; }
         const opts = '<option value="GENERAL">General</option>' + arr('lotes').map(l => `<option value="${h(l.id)}">${h(l.nombre)}</option>`).join('');
-        ['v-lote','i-lote','g-lote','t-lote','c-lote','j-lote','ap-lote'].forEach(id => { if ($(id)) $(id).innerHTML = opts; });
+        ['v-lote','i-lote','g-lote','t-lote','c-lote','j-lote','ap-lote','sm-lote'].forEach(id => { if ($(id)) $(id).innerHTML = opts; });
+        ['ta-lote','pr-lote'].forEach(id => { $(id).innerHTML = arr('lotes').map(l => `<option value="${h(l.id)}">${h(l.nombre)}</option>`).join(''); });
+        $('terrenos').innerHTML = [...new Set(['Guamacire', 'La Manzanita', ...arr('lotes').map(l => l.terreno).filter(Boolean)])].map(t => `<option value="${h(t)}"></option>`).join('');
         if ($('v-emi')) $('v-emi').innerHTML = `<option value="${h(db.finca)}">${h(db.finca)}</option>`;
         if ($('t-ins')) $('t-ins').innerHTML = arr('almacen').map(i => `<option value="${h(i.id)}">${h(i.nombre)} [${h(i.grupo)}] (${h(i.cant)} ${h(i.unidad)})</option>`).join('');
         const ob = arr('obreros').map(o => `<option value="${h(o.id)}">${h(o.nombre)}</option>`).join('');
@@ -1035,10 +1283,10 @@
       }
 
       const renderLoteRow = l => {
-        const d = ddt(l.fecha);
-        const badge = d !== null ? `<span class="pill-ddt">DDT ${d}</span>` : '';
-        const meta = [l.area, l.fecha ? `Trasplante: ${l.fecha}` : ''].filter(Boolean).map(h).join(' • ');
-        return `<div class="row"><div><strong>${h(l.nombre)}</strong><div style="font-size:0.8rem;color:var(--muted);">${meta}</div></div><div class="row-actions">${badge}<button class="btn-del" data-id="${h(l.id)}" onclick="delItem('lotes',this.dataset.id)\">✕</button></div></div>`;
+        const t = parseUtc(l.fecha), falta = t === null ? 0 : Math.round((t - parseUtc(hoy())) / 86400000), cr = carencia(l.id, hoy());
+        const badge = t === null ? '' : falta > 0 ? `<span class="pill-prox">Trasplante en ${falta} d</span>` : `<span class="pill-ddt">DDT ${-falta}</span>`;
+        const meta = [l.terreno, l.area, l.fecha ? `Trasplante: ${corta(l.fecha)}` : ''].filter(Boolean).map(h).join(' • ');
+        return `<div class="row"><div><strong>${h(l.nombre)}</strong><div class="sub">${meta}</div>${cr ? `<div style="margin-top:4px;"><span class="pill-warn">No cosechar hasta ${h(corta(cr.hasta))} (${h(cr.nombre)})</span></div>` : ''}</div><div class="row-actions">${badge}<button class="btn-soft" aria-label="Editar" data-id="${h(l.id)}" onclick="editLote(this.dataset.id)">✏️</button><button class="btn-del" data-id="${h(l.id)}" onclick="delItem('lotes',this.dataset.id)">✕</button></div></div>`;
       };
 
       window.render = () => {
@@ -1083,23 +1331,23 @@
 
           const tratosF = arr('tratos').filter(m);
           $('tratos-count').textContent = `Aplicaciones (${tratosF.length})`;
-          $('lista-tratos').innerHTML = tratosF.length ? tratosF.map(t => `<div class="row"><div><strong>${h(t.nombre)} [${h(t.grupo)}]</strong>${t.ddt !== null && t.ddt !== undefined ? ` <span class="pill-ddt">DDT ${t.ddt}</span>` : ''}<div style="font-size:0.8rem;color:var(--muted);">${h(loteNom(t.loteId))} • -${h(t.cant)} ${h(t.unidad)}${t.nota ? ' • '+h(t.nota) : ''}${t.fecha ? ' • '+h(t.fecha) : ''}</div></div><button class="btn-del" data-id="${h(t.id)}" onclick="delItem('tratos',this.dataset.id)\">✕</button></div>`).join('') : '<div class="empty">Sin tratos</div>';
+          $('lista-tratos').innerHTML = tratosF.length ? tratosF.map(t => `<div class="row"><div><strong>${h(t.nombre)} [${h(t.grupo)}]</strong>${t.ddt !== null && t.ddt !== undefined ? ` <span class="pill-ddt">DDT ${t.ddt}</span>` : ''}<div style="font-size:0.8rem;color:var(--muted);">${h(loteNom(t.loteId))} • -${h(t.cant)} ${h(t.unidad)}${t.motivo ? ' • '+h(t.motivo) : ''}${num(t.dosis) > 0 ? ` • ${num(t.dosis)} ${h(t.dosisUnd)} por tanque${num(t.litros) ? ' de '+num(t.litros)+' L' : ''} × ${num(t.tanques)}` : ''}${num(t.carencia) > 0 ? ' • Carencia hasta '+h(corta(sumarDias(t.fecha, num(t.carencia)))) : ''}${t.nota ? ' • '+h(t.nota) : ''}${t.fecha ? ' • '+h(t.fecha) : ''}</div></div><button class="btn-del" data-id="${h(t.id)}" onclick="delItem('tratos',this.dataset.id)\">✕</button></div>`).join('') : '<div class="empty">Sin tratos</div>';
 
           $('c-cestas').textContent = (kgNet/24).toFixed(1); $('c-kg').textContent = kgNet.toFixed(1); $('c-merma').textContent = merKg.toFixed(1);
-          $('lista-cosecha').innerHTML = cosF.length ? cosF.map(c => `<div class="row"><div><strong>${h(loteNom(c.loteId))}: ${c.kg} kg</strong><div style="font-size:0.8rem;color:var(--muted);">Merma ${c.merma} kg${c.fecha ? ' • '+h(c.fecha) : ''}</div></div><button class="btn-del" data-id="${h(c.id)}" onclick="delItem('cosechas',this.dataset.id)\">✕</button></div>`).join('') : '<div class="empty">Sin cosechas</div>';
+          $('lista-cosecha').innerHTML = cosF.length ? cosF.map(c => `<div class="row"><div><strong>${h(loteNom(c.loteId))}: ${c.kg} kg</strong><div style="font-size:0.8rem;color:var(--muted);">${c.enCarencia ? `<span class="pill-warn">En carencia: ${h(c.enCarencia)}</span> ` : ''}Merma ${c.merma} kg${c.fecha ? ' • '+h(c.fecha) : ''}</div></div><button class="btn-del" data-id="${h(c.id)}" onclick="delItem('cosechas',this.dataset.id)\">✕</button></div>`).join('') : '<div class="empty">Sin cosechas</div>';
 
           const cajaView = cajaF.filter(x => cajaFilter === 'ALL' || x.kind === cajaFilter);
           $('lista-caja').innerHTML = cajaView.length ? cajaView.map(x => `<div class="row"><div><strong>${h(x.desc)}</strong><div style="font-size:0.8rem;color:var(--muted);">${h(loteNom(x.loteId))}${x.socio ? ' • Socio: '+h(x.socio) : ''}${x.fecha ? ' • '+h(x.fecha) : ''}${esPendiente(x) ? ' • <strong style="color:var(--amber);">Por cobrar</strong>' : ''}</div></div><div class="row-actions">${esPendiente(x) ? `<button class="btn-soft" data-id="${h(x.id)}" onclick="cobrarVenta(this.dataset.id)">Cobrar</button>` : ''}<strong>${x.kind==='venta'||x.kind==='aporte'?'+':'-'}${fmt(x.usd)}</strong><button class="btn-del" data-id="${h(x.id)}" onclick="delItem('caja',this.dataset.id)\">✕</button></div></div>`).join('') : '<div class="empty">Sin movimientos</div>';
 
-          $('j-ganado').textContent = fmt(jor); $('j-adel').textContent = fmt(adel); $('j-neto').textContent = fmt([...new Set([...jorF, ...adelF].map(x => x.obrId))].reduce((t, id) => t + Math.max(0, sum(jorF.filter(x => x.obrId === id)) - sum(adelF.filter(x => x.obrId === id))), 0));
+          const ctas = [...new Set([...arr('jornales'), ...arr('adelantos')].map(x => x.obrId))].map(cuenta);
+          $('j-ganado').textContent = fmt(ctas.reduce((t, c) => t + c.gan, 0)); $('j-adel').textContent = fmt(ctas.reduce((t, c) => t + c.adel, 0)); $('j-neto').textContent = fmt(ctas.reduce((t, c) => t + Math.max(0, c.neto), 0));
           $('lista-obreros').innerHTML = arr('obreros').length ? arr('obreros').map(o => {
-            const g = sum(arr('jornales').filter(x => x.obrId === o.id && m(x)));
-            const a = sum(arr('adelantos').filter(x => x.obrId === o.id && (f === 'ALL' || !x?.loteId || x.loteId === f)));
-            return `<div class="row"><strong>${h(o.nombre)}</strong><div class="row-actions"><span>Ganado ${fmt(g)} • Adelanto ${fmt(a)} • Neto <strong>${fmt(g - a)}</strong></span><button class="btn-del" data-id="${h(o.id)}" onclick="delItem('obreros',this.dataset.id)\">✕</button></div></div>`;
+            const c = cuenta(o.id), tar = o.tipo ? `${o.tipo === 'fijo' ? 'Fijo' : 'Extra'} • ${fmt(o.tarifa)} por ${o.tipo === 'fijo' ? 'semana' : 'día'}` : 'Toca ✏️ para poner su sueldo';
+            return `<div class="row"><div><strong>${h(o.nombre)}</strong><div class="sub">${tar}</div><div class="sub">Por pagar ${fmt(c.gan)} • Adelanto ${fmt(c.adel)} • Neto <strong>${fmt(c.neto)}</strong></div></div><div class="row-actions">${c.j.length ? `<button class="btn btn-g" style="padding:8px 12px;" data-id="${h(o.id)}" onclick="pagarObrero(this.dataset.id)">Pagar</button>` : ''}<button class="btn-soft" aria-label="Editar" data-id="${h(o.id)}" onclick="editObrero(this.dataset.id)">✏️</button><button class="btn-del" data-id="${h(o.id)}" onclick="delItem('obreros',this.dataset.id)">✕</button></div></div>`;
           }).join('') : '<div class="empty">Sin obreros</div>';
-          $('lista-jornales').innerHTML = jorF.length ? jorF.map(j => `<div class="row"><div><strong>${h(obrNom(j))}</strong><div style="font-size:0.8rem;color:var(--muted);">${h(loteNom(j.loteId))}${j.fecha ? ' • '+h(j.fecha) : ''}</div></div><div class="row-actions"><strong>${fmt(j.usd)}</strong><button class="btn-del" data-id="${h(j.id)}" onclick="delItem('jornales',this.dataset.id)\">✕</button></div></div>`).join('') : '<div class="empty">Sin jornales</div>';
+          $('lista-jornales').innerHTML = jorF.length ? jorF.map(j => `<div class="row"><div><strong>${h(obrNom(j))}</strong><div style="font-size:0.8rem;color:var(--muted);">${h(loteNom(j.loteId))}${j.fecha ? ' • '+(j.semana ? 'Semana del '+h(corta(j.semana)) : h(corta(j.fecha))) : ''}</div></div><div class="row-actions">${jornalPagado(j) ? (j.pagoId ? `<button class="btn-soft" data-id="${h(j.pagoId)}" onclick="deshacerPago(this.dataset.id)">Deshacer pago</button>` : '<span class="pill-ddt">Pagado</span>') : '<span class="pill-prox">Por pagar</span>'}<strong>${fmt(j.usd)}</strong><button class="btn-del" data-id="${h(j.id)}" onclick="delItem('jornales',this.dataset.id)">✕</button></div></div>`).join('') : '<div class="empty">Sin jornales</div>';
 
-          $('lista-adelantos').innerHTML = adelF.length ? adelF.map(a => `<div class="row"><div><strong>${h(obrNom(a))}</strong><div style="font-size:0.8rem;color:var(--muted);">${h(loteNom(a.loteId))}${a.fecha ? ' • '+h(a.fecha) : ''}</div></div><div class="row-actions"><strong>${fmt(a.usd)}</strong><button class="btn-del" data-id="${h(a.id)}" onclick="delItem('adelantos',this.dataset.id)">✕</button></div></div>`).join('') : '<div class="empty">Sin adelantos</div>';
+          $('lista-adelantos').innerHTML = adelF.length ? adelF.map(a => `<div class="row"><div><strong>${h(obrNom(a))}</strong><div style="font-size:0.8rem;color:var(--muted);">${h(loteNom(a.loteId))}${a.fecha ? ' • '+h(a.fecha) : ''}</div></div><div class="row-actions">${adelantoDescontado(a) ? '<span class="pill-ddt">Descontado</span>' : '<span class="pill-prox">Por descontar</span>'}<strong>${fmt(a.usd)}</strong><button class="btn-del" data-id="${h(a.id)}" onclick="delItem('adelantos',this.dataset.id)">✕</button></div></div>`).join('') : '<div class="empty">Sin adelantos</div>';
 
           $('lista-socios').innerHTML = arr('socios').length ? arr('socios').map(s => {
             const ap = sum(arr('aportes').filter(x => (x.socioId && x.socioId === s.id) || String(x.socio||'').toLowerCase() === String(s.nombre||'').toLowerCase()).filter(m));
@@ -1109,6 +1357,13 @@
           const apF = arr('aportes').filter(m);
           $('lista-aportes').innerHTML = apF.length ? apF.map(a => `<div class="row"><div><strong>${h(a.socio)}</strong>${a.det ? ' • '+h(a.det) : ''}<div style="font-size:0.8rem;color:var(--muted);">${h(loteNom(a.loteId))}${a.fecha ? ' • '+h(a.fecha) : ''}</div></div><div class="row-actions"><strong>${fmt(a.usd)}</strong><button class="btn-del" data-id="${h(a.id)}" onclick="delItem('aportes',this.dataset.id)\">✕</button></div></div>`).join('') : '<div class="empty">Sin aportes</div>';
 
+          pintarTareas(m);
+          const filaCiclo = (id, nom, ter) => {
+            const c = arr('caja').filter(x => (x.loteId || 'GENERAL') === id), ve = sum(c.filter(x => x.kind === 'venta'));
+            const g = sum(c.filter(x => x.kind === 'insumo' || x.kind === 'gasto')) + sum(arr('jornales').filter(x => (x.loteId || 'GENERAL') === id));
+            return `<div class="row"><div><strong>${h(nom)}</strong><div class="sub">${ter ? h(ter)+' • ' : ''}Ventas ${fmt(ve)} • Gastos ${fmt(g)}</div></div><strong style="color:${ve - g < 0 ? 'var(--danger)' : 'var(--green)'};">${fmt(ve - g)}</strong></div>`;
+          };
+          $('rep-ciclos').innerHTML = arr('lotes').map(l => filaCiclo(l.id, l.nombre, l.terreno)).join('') + filaCiclo('GENERAL', 'General (sin ciclo)', '');
           $('rep-titulo').textContent = `Resumen ${db.finca}`;
           $('rep-sub').textContent = `Lote: ${f==='ALL'?'Todos':loteNom(f)} • Moneda: USD ($)`;
           $('r-ing').textContent = fmt(ing); $('r-apo').textContent = fmt(apo); $('r-ins').textContent = fmt(-ins); $('r-maq').textContent = fmt(-maq); $('r-jor').textContent = fmt(-jor);
@@ -1117,7 +1372,7 @@
         } catch (err) { showErr(err && err.message ? err.message : 'fallo al renderizar'); }
       };
 
-      const iniciar = () => { try { sincronizar(); } catch (err) { showErr(err?.message || 'fallo al actualizar datos'); } persist(); };
+      const iniciar = () => { try { sincronizar(); } catch (err) { showErr(err?.message || 'fallo al actualizar datos'); } persist(); preguntarPagos(); };
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
       else iniciar();
     })();
