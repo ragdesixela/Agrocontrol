@@ -32,6 +32,35 @@ jobs:
             npx cap sync android
           fi
 
+      - name: Poner logo de AgroControl
+        run: |
+          RES=android/app/src/main/res
+          mkdir -p "$RES/drawable" "$RES/mipmap-anydpi-v26"
+          cat > "$RES/drawable/agro_logo.xml" <<'FIN'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <group android:pivotX="54" android:pivotY="54" android:scaleX="0.78" android:scaleY="0.78">
+              <path android:fillColor="#8FD694" android:pathData="M29,64 H41 V80 H29 Z"/>
+              <path android:fillColor="#1F8A3B" android:pathData="M48,54 H60 V80 H48 Z"/>
+              <path android:fillColor="#15662B" android:pathData="M67,46 H79 V80 H67 Z"/>
+              <path android:fillColor="#C97A16" android:pathData="M28,56 L52,40 L55,44 L31,60 Z"/>
+              <path android:fillColor="#1F8A3B" android:pathData="M50,43 C50,31 60,24 78,25 C78,39 68,47 54,45 Z"/>
+              <path android:fillColor="#8FD694" android:pathData="M53,43 C59,37 66,32 74,28 C68,35 61,40 55,45 Z"/>
+            </group>
+          </vector>
+          FIN
+          cat > "$RES/drawable/agro_fondo.xml" <<'FIN'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#FFFFFF" android:pathData="M0,0 H108 V108 H0 Z"/>
+          </vector>
+          FIN
+          cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'FIN'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@drawable/agro_fondo"/>
+            <foreground android:drawable="@drawable/agro_logo"/>
+          </adaptive-icon>
+          FIN
+          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+
       - name: Preparar firma fija
         env:
           FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
